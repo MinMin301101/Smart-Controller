@@ -11,6 +11,8 @@
             <sourceRootList>
                 <sourceRootElem>led_7seg</sourceRootElem>
                 <sourceRootElem>debug_print</sourceRootElem>
+                <sourceRootElem>Lib_Dev/debug_print</sourceRootElem>
+                <sourceRootElem>Lib_Dev/led_7seg</sourceRootElem>
             </sourceRootList>
             <confList>
                 <confElem>

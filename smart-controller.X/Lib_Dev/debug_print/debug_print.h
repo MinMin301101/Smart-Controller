@@ -17,7 +17,7 @@ extern "C" {
 
 /* Includes ----------------------------------------------------------- */
 #include <stdio.h>
-#include "../mcc_generated_files/uart2.h"
+#include "../../mcc_generated_files/uart2.h"
 /* Public defines ----------------------------------------------------- */
 /* Public macros ------------------------------------------------------ */
 #define DEBUG_UART

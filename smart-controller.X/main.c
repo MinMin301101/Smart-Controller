@@ -46,9 +46,10 @@
   Section: Included Files
 */
 #include "mcc_generated_files/system.h"
-#include "led_7seg/led_7seg.h"
+#include "mcc_generated_files/pin_manager.h"
+#include "Lib_Dev/led_7seg/led_7seg.h"
 #include "mcc_generated_files/uart2.h"
-#include "debug_print/debug_print.h"
+#include "Lib_Dev/debug_print/debug_print.h"
 #define FCY 40000000UL
 #include <libpic30.h>
 
@@ -101,18 +102,18 @@ int main(void)
     while (1)
     {
         // Add your application code
-        DEBUG_PRINT(LV_FATAL ,"Hello Tran Van Ly!\n\r");
-        __delay_ms(1000);
-//        row1[0] = hour / 10;
-//        row1[1] = hour % 10;
-//        row1[2] = minutes / 10;
-//        row1[3] = minutes % 10;
-//        row2[0] = seconds / 10;
-//        row2[1] = seconds % 10;
-//        row2[2] = tictac / 10;
-//        row2[3] = tictac % 10;
-//        led7seg_update(row1,row2);
-//        led7seg_scan();
+//        DEBUG_PRINT(LV_FATAL ,"Hello Tran Van Ly!\n\r");
+//        __delay_ms(1000);
+        row1[0] = hour / 10;
+        row1[1] = hour % 10;
+        row1[2] = minutes / 10;
+        row1[3] = minutes % 10;
+        row2[0] = seconds / 10;
+        row2[1] = seconds % 10;
+        row2[2] = tictac / 10;
+        row2[3] = tictac % 10;
+        led7seg_update(row1,row2);
+        led7seg_scan();
     }
     return 1; 
 }

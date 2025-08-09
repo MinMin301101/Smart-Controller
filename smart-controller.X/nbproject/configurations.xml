@@ -6,10 +6,10 @@
                    projectFiles="true">
       <logicalFolder name="f1" displayName="Lib Dev" projectFiles="true">
         <logicalFolder name="f2" displayName="debug_print" projectFiles="true">
-          <itemPath>debug_print/debug_print.h</itemPath>
+          <itemPath>Lib_Dev/debug_print/debug_print.h</itemPath>
         </logicalFolder>
         <logicalFolder name="f1" displayName="led_7seg" projectFiles="true">
-          <itemPath>led_7seg/led_7seg.h</itemPath>
+          <itemPath>Lib_Dev/led_7seg/led_7seg.h</itemPath>
         </logicalFolder>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
@@ -44,7 +44,7 @@
                    projectFiles="true">
       <logicalFolder name="f1" displayName="Lib Dev" projectFiles="true">
         <logicalFolder name="f1" displayName="led_7seg" projectFiles="true">
-          <itemPath>led_7seg/led_7seg.c</itemPath>
+          <itemPath>Lib_Dev/led_7seg/led_7seg.c</itemPath>
         </logicalFolder>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
@@ -67,6 +67,8 @@
   <sourceRootList>
     <Elem>led_7seg</Elem>
     <Elem>debug_print</Elem>
+    <Elem>Lib_Dev/debug_print</Elem>
+    <Elem>Lib_Dev/led_7seg</Elem>
   </sourceRootList>
   <projectmakefile>Makefile</projectmakefile>
   <confs>
