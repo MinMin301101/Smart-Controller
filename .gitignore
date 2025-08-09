@@ -1,4 +1,5 @@
 smart-controller.X/.vscode/
+.vscode/
 # Ignore build output folders ở mọi cấp
 **/build/
 **/dist/
