@@ -1,0 +1,27 @@
+smart-controller.X/.vscode/
+# Ignore build output folders ở mọi cấp
+**/build/
+**/dist/
+
+# Thư mục private của nbproject (chứa setting cá nhân)
+nbproject/private/
+
+# File backup MCC
+*.mc3-backup
+
+# File tạm, log, temp
+*.tmp
+*.log
+
+# File cache của IDE
+*.cache
+
+# Các file auto-generated không cần commit
+*.autosave.yml
+*mcc-manifest-generated-success.yml
+
+# Thêm file khác bạn không muốn commit, ví dụ:
+*.hex
+*.elf
+*.cof
+*.map
