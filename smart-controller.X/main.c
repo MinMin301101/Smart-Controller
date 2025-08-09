@@ -45,47 +45,65 @@
 /**
   Section: Included Files
 */
-#include "mcc_generated_files/system.h"
-#include "mcc_generated_files/pin_manager.h"
-#include "Lib_Dev/led_7seg/led_7seg.h"
-#include "mcc_generated_files/uart2.h"
-#include "Lib_Dev/debug_print/debug_print.h"
-#define FCY 40000000UL
-#include <libpic30.h>
+#include "system.h"
+#include "pin_manager.h"
+#include "led_7seg.h"
+#include "uart2.h"
+#include "debug_print.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+#include "croutine.h"
 
-volatile uint16_t count = 0;
-volatile uint8_t tictac = 0;
-volatile uint8_t seconds = 0;
-volatile uint8_t minutes = 0;
-volatile uint8_t hour = 0;
+void vTask1(void *pvParameters) {
+    while(1) {
+        DEBUG_PRINT( LV_INFOR, "Task 1 is running!\n\r");
+        vTaskDelay(1000);
+    }
+}
 
-void __attribute__ ((weak)) TMR1_CallBack(void)
-{
-    // Add your custom callback code here
-    count++;
-    if(count >= 10)
-    {
-        count = 0;
-        tictac++;
-        if(tictac >= 100)
-        {
-            tictac = 0;
-            seconds++;
-            if (seconds >= 60)
-            {
-                seconds = 0;
-                minutes++;
-                if (minutes >= 60)
-                {
-                    minutes = 0;
-                    hour++;
-                    if (hour >= 24)
-                    {
-                        hour = 0;
-                    }
-                }
-            }
+void vTask2(void *pvParameters) {
+    while(1) {
+        DEBUG_PRINT( LV_INFOR, "Task 2 is running!\n\r");
+        vTaskDelay(1000);
+    }
+}
+
+volatile uint8_t hours = 00, minutes = 0, seconds = 0, tick = 0;
+
+void vTaskClockDisplay(void *pvParameters) {
+    uint8_t row_1[4];
+    uint8_t row_2[4];
+    uint8_t col = 0;
+    static uint16_t ms_count = 0;
+    TickType_t lastWake = xTaskGetTickCount();
+
+    for (;;) {
+        row_1[0] = hours / 10;
+        row_1[1] = hours % 10;
+        row_1[2] = minutes / 10;
+        row_1[3] = minutes % 10;
+        row_2[0] = seconds / 10;
+        row_2[1] = seconds % 10;
+        row_2[2] = tick / 10;
+        row_2[3] = tick % 10;
+        led_7seg_digit(row_1[col], row_2[col], col);
+        col = (col + 1) % 4;
+
+        ms_count += 1;
+        if (ms_count >= 10) {
+          ms_count = 0;
+          tick++;
+          if (tick >= 100) {
+              tick = 0;
+              seconds++;
+              if (seconds >= 60) { seconds = 0; minutes++; }
+              if (minutes >= 60) { minutes = 0; hours++; }
+              if (hours >= 24)   { hours = 0; }
+          }
         }
+
+        vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(1));
     }
 }
 
@@ -94,26 +112,16 @@ void __attribute__ ((weak)) TMR1_CallBack(void)
  */
 int main(void)
 {
-    uint8_t row1[COL] = {0};
-    uint8_t row2[COL] = {0};
-    // initialize the device
     SYSTEM_Initialize();
-    led7seg_init();
-    while (1)
-    {
-        // Add your application code
-//        DEBUG_PRINT(LV_FATAL ,"Hello Tran Van Ly!\n\r");
-//        __delay_ms(1000);
-        row1[0] = hour / 10;
-        row1[1] = hour % 10;
-        row1[2] = minutes / 10;
-        row1[3] = minutes % 10;
-        row2[0] = seconds / 10;
-        row2[1] = seconds % 10;
-        row2[2] = tictac / 10;
-        row2[3] = tictac % 10;
-        led7seg_update(row1,row2);
-        led7seg_scan();
+    // Create task
+    xTaskCreate(vTask1, "T1", 256, NULL, 2, NULL);
+    xTaskCreate(vTask2, "T2", 256, NULL, 1, NULL);
+    xTaskCreate(vTaskClockDisplay, "Display", 256, NULL, 3, NULL);
+    vTaskStartScheduler();
+    
+    // Should never reach here
+    while (1) {
+        
     }
     return 1; 
 }

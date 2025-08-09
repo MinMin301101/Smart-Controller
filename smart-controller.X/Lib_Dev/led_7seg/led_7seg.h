@@ -24,7 +24,6 @@ extern "C" {
 #define COL 4
 #define NUM_SHIFT_BIT (ROW*8 - 1)
 
-// Định nghĩa chân điều khiển 74HC595
 #define DS_LAT     LATGbits.LATG6
 #define STCP_LAT   LATGbits.LATG7
 #define SHCP_LAT   LATGbits.LATG8
@@ -33,7 +32,6 @@ extern "C" {
 #define STCP_TRIS  TRISGbits.TRISG7
 #define SHCP_TRIS  TRISGbits.TRISG8
 
-// Định nghĩa GPIO điều khiển cột (4 cột)
 #define LED1_LAT LATBbits.LATB15
 #define LED2_LAT LATBbits.LATB14
 #define LED3_LAT LATAbits.LATA7
@@ -48,8 +46,7 @@ extern "C" {
 /* Public variables --------------------------------------------------- */
 /* Public function prototypes ----------------------------------------- */
 void led7seg_init(void);
-void led7seg_update(uint8_t row1[COL], uint8_t row2[COL]);
-void led7seg_scan(void);
+void led_7seg_digit(uint8_t digit_row_1, uint8_t digit_row_2, uint8_t col);
 
 #ifdef __cplusplus
 }

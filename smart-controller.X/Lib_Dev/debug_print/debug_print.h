@@ -17,7 +17,7 @@ extern "C" {
 
 /* Includes ----------------------------------------------------------- */
 #include <stdio.h>
-#include "../../mcc_generated_files/uart2.h"
+#include "uart2.h"
 /* Public defines ----------------------------------------------------- */
 /* Public macros ------------------------------------------------------ */
 #define DEBUG_UART
@@ -26,13 +26,25 @@ extern "C" {
 #define LV_WAR      2
 #define LV_INFOR    1
 #define LV_TRACE    0
-#define LEVEL_LOG   LV_ERR
+#define LEVEL_LOG   LV_TRACE
 
+#define LV_STR_FATAL    "FATAL"
+#define LV_STR_ERR      "ERROR"
+#define LV_STR_WAR      "WARNING"
+#define LV_STR_INFOR    "INFO"
+#define LV_STR_TRACE    "TRACE"
+
+#define GET_LEVEL_STR(lv)((lv) == LV_FATAL ? LV_STR_FATAL : \
+                          (lv) == LV_ERR ? LV_STR_ERR : \
+                          (lv) == LV_WAR ? LV_STR_WAR : \
+                          (lv) == LV_INFOR ? LV_STR_INFOR : \
+                          (lv) == LV_TRACE ? LV_STR_TRACE : "UNKNOWN")
+    
 #ifdef DEBUG_UART
     #define DEBUG_PRINT(lv, fmt, ...) \
         do { \
             if ((lv) > LEVEL_LOG) { \
-                printf("[%d]: " fmt, (lv), ##__VA_ARGS__); \
+                printf("[%s]: " fmt, GET_LEVEL_STR(lv), ##__VA_ARGS__); \
             } \
         } while(0)
 #else

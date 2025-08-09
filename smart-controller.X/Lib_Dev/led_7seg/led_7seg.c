@@ -24,8 +24,6 @@ static void disable_All_LEDs(void);
 /* Private function definitions --------------------------------------- */
 /* Function definitions ----------------------------------------------- */
 /* Main function  ----------------------------------------------- */
-uint8_t s_row1[COL] = {0};
-uint8_t s_row2[COL] = {0};
 
 const uint8_t digit7seg[10] = {
     0b00111111, // 0
@@ -81,25 +79,11 @@ void led7seg_init(void)
     disable_All_LEDs();
 }
 
-void led7seg_update(uint8_t row1[COL], uint8_t row2[COL])
-{
-   memcpy(s_row1, row1, COL);
-   memcpy(s_row2, row2, COL);
-}
-
-void led7seg_scan() {
-    uint8_t digit_1 = 0;
-    uint8_t digit_2 = 0;
-    uint16_t data = 0;
-    
-    for (uint8_t col = 0; col < COL; col++) {
-        digit_1 = s_row1[col];
-        digit_2 = s_row2[col];
-        data = (uint16_t)(digit7seg[digit_1] << 8) | (digit7seg[digit_2]);
-        shiftOut16bit(data);
-        enable_column(col);
-        __delay_us(100);
-        disable_column(col);
-    }
+void led_7seg_digit(uint8_t digit_row_1, uint8_t digit_row_2, uint8_t col) {
+    uint16_t data;
+    disable_All_LEDs();
+    data = (uint16_t)(digit7seg[digit_row_1] << 8) | (digit7seg[digit_row_2]);
+    shiftOut16bit(data);
+    enable_column(col);
 }
 /* End of file -------------------------------------------------------- */
