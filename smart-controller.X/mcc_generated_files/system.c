@@ -79,9 +79,10 @@
 #include "clock.h"
 #include "system.h"
 #include "system_types.h"
-#include "uart2.h"
 #include "interrupt_manager.h"
 #include "traps.h"
+#include "uart2.h"
+#include "uart1.h"
 
 void SYSTEM_Initialize(void)
 {
@@ -89,6 +90,7 @@ void SYSTEM_Initialize(void)
     INTERRUPT_Initialize();
     CLOCK_Initialize();
     UART2_Initialize();
+    UART1_Initialize();
     INTERRUPT_GlobalEnable();
     SYSTEM_CORCONModeOperatingSet(CORCON_MODE_PORVALUES);
 }

@@ -21,12 +21,13 @@ extern "C" {
 /* Public defines ----------------------------------------------------- */
 /* Public macros ------------------------------------------------------ */
 #define DEBUG_UART
+#define LV_NO_LOG   99
 #define LV_FATAL    4
 #define LV_ERR      3
 #define LV_WAR      2
 #define LV_INFOR    1
 #define LV_TRACE    0
-#define LEVEL_LOG   LV_TRACE
+#define LEVEL_LOG   LV_NO_LOG
 
 #define LV_STR_FATAL    "FATAL"
 #define LV_STR_ERR      "ERROR"
@@ -43,7 +44,7 @@ extern "C" {
 #ifdef DEBUG_UART
     #define DEBUG_PRINT(lv, fmt, ...) \
         do { \
-            if ((lv) > LEVEL_LOG) { \
+            if ((lv) >= LEVEL_LOG) { \
                 printf("[%s]: " fmt, GET_LEVEL_STR(lv), ##__VA_ARGS__); \
             } \
         } while(0)

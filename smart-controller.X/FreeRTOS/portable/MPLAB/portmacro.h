@@ -145,6 +145,20 @@ extern void vPortYield( void );
 
 #define portNOP()				asm volatile ( "NOP" )
 
+/* If the port does not provide portYIELD_FROM_ISR, provide a compatible
+   definition that uses the port-specific end-switching macro or portYIELD. */
+
+#ifndef portEND_SWITCHING_ISR
+    /* If the port hasn't defined portEND_SWITCHING_ISR, define it in terms of portYIELD. */
+    #define portEND_SWITCHING_ISR( xSwitchRequired )   if( (xSwitchRequired) != pdFALSE ) portYIELD()
+#endif
+
+#ifndef portYIELD_FROM_ISR
+    /* Map the newer name to the port-specific macro used on many PIC ports. */
+    #define portYIELD_FROM_ISR( x ) portEND_SWITCHING_ISR( x )
+#endif
+
+
 #ifdef __cplusplus
 }
 #endif

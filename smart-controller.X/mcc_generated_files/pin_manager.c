@@ -72,7 +72,7 @@ void PIN_MANAGER_Initialize (void)
     /****************************************************************************
      * Setting the GPIO Direction SFR(s)
      ***************************************************************************/
-    TRISA = 0x1B10;
+    TRISA = 0x1B00;
     TRISB = 0x3BEC;
     TRISC = 0x3DFF;
     TRISD = 0x0120;
@@ -112,7 +112,7 @@ void PIN_MANAGER_Initialize (void)
     /****************************************************************************
      * Setting the Analog/Digital Configuration SFR(s)
      ***************************************************************************/
-    ANSELA = 0x1810;
+    ANSELA = 0x1800;
     ANSELB = 0x0100;
     ANSELC = 0x0000;
     ANSELE = 0xE000;
@@ -123,6 +123,8 @@ void PIN_MANAGER_Initialize (void)
     __builtin_write_OSCCONL(OSCCON & 0xbf); // unlock PPS
 
     RPINR19bits.U2RXR = 0x0018;    //RA8->UART2:U2RX
+    RPINR18bits.U1RXR = 0x0019;    //RA9->UART1:U1RX
+    RPOR0bits.RP20R = 0x0001;    //RA4->UART1:U1TX
     RPOR1bits.RP36R = 0x0003;    //RB4->UART2:U2TX
 
     __builtin_write_OSCCONL(OSCCON | 0x40); // lock PPS

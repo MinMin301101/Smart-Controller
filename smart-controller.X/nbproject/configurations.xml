@@ -19,6 +19,9 @@
         <logicalFolder name="f1" displayName="led_7seg" projectFiles="true">
           <itemPath>Lib_Dev/led_7seg/led_7seg.h</itemPath>
         </logicalFolder>
+        <logicalFolder name="f3" displayName="modbus_RTU" projectFiles="true">
+          <itemPath>Lib_Dev/modbus_RTU/modbus_rtu.h</itemPath>
+        </logicalFolder>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
                      displayName="MCC Generated Files"
@@ -34,6 +37,7 @@
         <itemPath>mcc_generated_files/reset.h</itemPath>
         <itemPath>mcc_generated_files/interrupt_manager.h</itemPath>
         <itemPath>mcc_generated_files/uart2.h</itemPath>
+        <itemPath>mcc_generated_files/uart1.h</itemPath>
       </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
@@ -58,10 +62,14 @@
         <itemPath>FreeRTOS/portable/MemMang/heap_1.c</itemPath>
         <itemPath>FreeRTOS/portable/MPLAB/port.c</itemPath>
         <itemPath>FreeRTOS/portable/MPLAB/portasm_dsPIC.S</itemPath>
+        <itemPath>freertos_hooks.c</itemPath>
       </logicalFolder>
       <logicalFolder name="f1" displayName="Lib Dev" projectFiles="true">
         <logicalFolder name="f1" displayName="led_7seg" projectFiles="true">
           <itemPath>Lib_Dev/led_7seg/led_7seg.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f2" displayName="mobus_RTU" projectFiles="true">
+          <itemPath>Lib_Dev/modbus_RTU/modbus_rtu.c</itemPath>
         </logicalFolder>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
@@ -76,6 +84,7 @@
         <itemPath>mcc_generated_files/reset.c</itemPath>
         <itemPath>mcc_generated_files/pin_manager.c</itemPath>
         <itemPath>mcc_generated_files/uart2.c</itemPath>
+        <itemPath>mcc_generated_files/uart1.c</itemPath>
       </logicalFolder>
       <itemPath>main.c</itemPath>
     </logicalFolder>
@@ -144,7 +153,7 @@
         <property key="enable-unroll-loops" value="false"/>
         <property key="expand-pragma-config" value="false"/>
         <property key="extra-include-directories"
-                  value="freeRTOS\include;freeRTOS\portable\MPLAB\PIC24_dsPIC;freeRTOS\portable\Common;freeRTOS\portable\MemMang;freeRTOS\portable\MPLAB;.;freeRTOS\portable\MPLAB\PIC24_dsPIC;Lib_Dev\led_7seg;Lib_Dev\debug_print;mcc_generated_files"/>
+                  value="freeRTOS\include;freeRTOS\portable\MPLAB\PIC24_dsPIC;freeRTOS\portable\Common;freeRTOS\portable\MemMang;freeRTOS\portable\MPLAB;.;freeRTOS\portable\MPLAB\PIC24_dsPIC;Lib_Dev\led_7seg;Lib_Dev\debug_print;mcc_generated_files;Lib_Dev\modbus_RTU"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="false"/>
         <property key="oXC16gcc-align-arr" value="false"/>
@@ -319,6 +328,8 @@
         <property key="memories.programmemory" value="true"/>
         <property key="memories.programmemory.ranges" value="0-afeb"/>
         <property key="poweroptions.powerenable" value="false"/>
+        <property key="programmerToGoFilePath"
+                  value="E:/Work/X-JOB/Smart-Controller/smart-controller.X/debug/default/smart-controller_ptg"/>
         <property key="programmerToGoImageName" value="smart-controller_ptg"/>
         <property key="programoptions.donoteraseauxmem" value="false"/>
         <property key="programoptions.eraseb4program" value="true"/>
@@ -410,6 +421,8 @@
         <property key="memories.programmemory" value="true"/>
         <property key="memories.programmemory.ranges" value="0-afeb"/>
         <property key="poweroptions.powerenable" value="false"/>
+        <property key="programmerToGoFilePath"
+                  value="E:/Work/X-JOB/Smart-Controller/smart-controller.X/debug/default/smart-controller_ptg"/>
         <property key="programmerToGoImageName" value="smart-controller_ptg"/>
         <property key="programoptions.donoteraseauxmem" value="false"/>
         <property key="programoptions.eraseb4program" value="true"/>

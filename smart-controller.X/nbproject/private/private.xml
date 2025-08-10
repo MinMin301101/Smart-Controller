@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/modbus_RTU/modbus_rtu.h</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/modbus_RTU/modbus_rtu.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/freertos_hooks.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/tasks.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/led_7seg/led_7seg.c</file>
+        </group>
+    </open-files>
+</project-private>
