@@ -57,6 +57,7 @@
 #include "traps.h"
 #include "uart2.h"
 #include "uart1.h"
+#include "i2c1.h"
 #include "watchdog.h"
 #include "reset.h"
 
