@@ -746,6 +746,10 @@ bool I2C1_MasterQueueIsEmpty(void);
 
 bool I2C1_MasterQueueIsFull(void);             
 
+// near the end of file or after existing prototypes
+typedef void (*I2C1_CompletionCallback_t)(I2C1_MESSAGE_STATUS status);
+void I2C1_SetCompletionCallback(I2C1_CompletionCallback_t cb);
+
 #ifdef __cplusplus  // Provide C++ Compatibility
 
     }

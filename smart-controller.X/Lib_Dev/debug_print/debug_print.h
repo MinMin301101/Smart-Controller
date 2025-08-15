@@ -27,7 +27,7 @@ extern "C" {
 #define LV_WAR      2
 #define LV_INFOR    1
 #define LV_TRACE    0
-#define LEVEL_LOG   LV_NO_LOG
+#define LEVEL_LOG   LV_TRACE
 
 #define LV_STR_FATAL    "FATAL"
 #define LV_STR_ERR      "ERROR"

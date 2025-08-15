@@ -58,6 +58,7 @@ typedef struct {
 
 /* Public variables --------------------------------------------------- */
 /* Public function prototypes ----------------------------------------- */
+
 /**
  * @brief Initialize a Modbus RTU instance for a specified UART channel.
  * 
@@ -99,15 +100,6 @@ bool Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, TickType_t
  * @return true if parsing is successful and CRC is valid, false otherwise
  */
 bool Modbus_ParseResponse(uint8_t *buffer, uint8_t len, uint16_t *out_data);
-
-/**
- * @brief Calculate Modbus RTU CRC16.
- * 
- * @param buf Pointer to input data
- * @param len Number of bytes in the input buffer
- * @return 16-bit CRC value
- */
-static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len);
 
 /**
  * @brief TX ISR handler function (should be called from the registered TX ISR).

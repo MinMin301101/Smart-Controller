@@ -187,6 +187,7 @@ static uint8_t                       i2c1_trb_count;
 
 static I2C1_TRANSACTION_REQUEST_BLOCK *p_i2c1_trb_current;
 static I2C_TR_QUEUE_ENTRY            *p_i2c1_current = NULL;
+static I2C1_CompletionCallback_t i2c1_completion_cb = NULL;
 
 
 /**
@@ -582,6 +583,12 @@ static void I2C1_Stop(I2C1_MESSAGE_STATUS completion_code)
         *(p_i2c1_current->pTrFlag) = completion_code;
     }
 
+    // call user callback if registered (ISR context)
+    if (i2c1_completion_cb != NULL)
+    {
+        i2c1_completion_cb(completion_code);
+    }
+
     // Done, back to idle
     i2c1_state = S_MASTER_IDLE;
     
@@ -712,6 +719,11 @@ bool I2C1_MasterQueueIsEmpty(void)
 bool I2C1_MasterQueueIsFull(void)
 {
     return((bool)i2c1_object.trStatus.s.full);
+}
+
+void I2C1_SetCompletionCallback(I2C1_CompletionCallback_t cb)
+{
+    i2c1_completion_cb = cb;
 }
 
 /**

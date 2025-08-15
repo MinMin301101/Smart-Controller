@@ -124,7 +124,12 @@ static void Modbus_RxISRWrapper_UART1(void);
 // ==== UART2 Wrappers ====
 static void Modbus_TxISRWrapper_UART2(void);
 static void Modbus_RxISRWrapper_UART2(void);
+
+static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len);
 static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len);
+static void s_modbus_init(  ModbusChannel channel, ModbusRTU *ctx,
+                            ModbusUartInterface uart_if, uint8_t *tx_buf, uint8_t *rx_buf,
+                            StaticSemaphore_t *rx_sem_buf, StaticSemaphore_t *tx_sem_buf) ;
 
 /* Public variables --------------------------------------------------- */
 /* Private function definitions --------------------------------------- */
@@ -133,9 +138,9 @@ static void Modbus_RxISRWrapper_UART1(void) { Modbus_RxHandler(modbus_ctx_uart1)
 static void Modbus_TxISRWrapper_UART2(void) { Modbus_TxHandler(modbus_ctx_uart2); }
 static void Modbus_RxISRWrapper_UART2(void) { Modbus_RxHandler(modbus_ctx_uart2); }
 
-static void s_modbus_init(ModbusChannel channel, ModbusRTU *ctx, ModbusUartInterface uart_if,
-                 uint8_t *tx_buf, uint8_t *rx_buf,
-                 StaticSemaphore_t *rx_sem_buf, StaticSemaphore_t *tx_sem_buf) 
+static void s_modbus_init(  ModbusChannel channel, ModbusRTU *ctx,
+                            ModbusUartInterface uart_if, uint8_t *tx_buf, uint8_t *rx_buf,
+                            StaticSemaphore_t *rx_sem_buf, StaticSemaphore_t *tx_sem_buf) 
 {
     // Assign interface and buffers
     ctx->iface = uart_if;
