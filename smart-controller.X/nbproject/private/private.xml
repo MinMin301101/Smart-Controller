@@ -7,10 +7,14 @@
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/main.c</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/portable/MPLAB/port.c</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/EEPROM/eeprom.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/modbus_RTU/modbus_rtu.c</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/mcc_generated_files/i2c1.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/list.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/mcc_generated_files/i2c1.h</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/tasks.c</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/portable/MPLAB/portasm_dsPIC.S</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/queue.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/led_7seg/led_7seg.c</file>
         </group>
     </open-files>
 </project-private>

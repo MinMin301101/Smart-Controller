@@ -23,13 +23,19 @@ extern "C" {
 #include "semphr.h"
 #include "uart1.h"
 #include "uart2.h"
+#include "modbus_defs.h"
 
 /* Public defines ----------------------------------------------------- */
 /* Public macros ------------------------------------------------------ */
-#define READ_SENSOR     0
-#define DEBUG_SER_PORT  1
-
 /* Public enumerate/structure ----------------------------------------- */
+
+/**
+ * @brief Supported UART channels for Modbus RTU.
+ */
+typedef enum {
+    MODBUS_SENSOR = 0,
+    MODBUS_DEBUG = 1
+} ModbusChannel;
 
 /**
  * @brief UART interface abstraction to decouple Modbus RTU from specific hardware.
@@ -56,16 +62,35 @@ typedef struct {
     SemaphoreHandle_t tx_semaphore; ///< Semaphore released when TX is complete
 } ModbusRTU;
 
+/**
+ * @brief Hardware configuration entry for a Modbus channel.
+ *
+ * This structure maps one Modbus channel (e.g., UART1, UART2) to its
+ * associated context pointer, UART interface, buffers, semaphores, and ISR handlers.
+ * Each entry in the `modbus_hw_cfg[]` table represents one channel.
+ */
+typedef struct {
+    ModbusChannel channel;                  ///< Logical Modbus channel identifier
+    ModbusRTU   **ctx_ptr;                  ///< Pointer to context storage for this channel
+    const ModbusUartInterface *uart_if;     ///< Pointer to UART interface functions
+    uint8_t *tx_buf;                        ///< Pointer to TX buffer
+    uint8_t *rx_buf;                        ///< Pointer to RX buffer
+    StaticSemaphore_t *tx_sem;              ///< Pointer to TX semaphore buffer
+    StaticSemaphore_t *rx_sem;              ///< Pointer to RX semaphore buffer
+    void (*RxISRWrapper)(void);             ///< RX interrupt handler wrapper
+    void (*TxISRWrapper)(void);             ///< TX interrupt handler wrapper
+} ModbusHwConfig;
+
 /* Public variables --------------------------------------------------- */
 /* Public function prototypes ----------------------------------------- */
 
 /**
  * @brief Initialize a Modbus RTU instance for a specified UART channel.
  * 
- * @param channel    UART channel (READ_SENSOR or DEBUG_SER_PORT)
+ * @param channel    UART channel (UART1 or UART2)
  * @param ctx        Pointer to ModbusRTU context structure
  */
-void Modbus_Init(uint8_t channel, ModbusRTU *ctx);
+void Modbus_Init(ModbusChannel channel, ModbusRTU *ctx);
 
 /**
  * @brief Build a Modbus RTU request frame.

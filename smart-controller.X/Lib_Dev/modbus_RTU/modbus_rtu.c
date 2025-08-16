@@ -8,170 +8,189 @@
 
 /* Includes ----------------------------------------------------------- */
 #include "modbus_rtu.h"
+#include "modbus_defs.h"
 
 /* Private defines ---------------------------------------------------- */
+#define ARRAY_SIZE(x) (sizeof(x) / sizeof((x)[0]))
+
 /* Private macros ----------------------------------------------------- */
-
-// =======================
-// Modbus Function Codes
-// =======================
-#define MODBUS_FC_READ_HOLDING_REGS    0x03
-#define MODBUS_FC_READ_INPUT_REGS      0x04
-#define MODBUS_FC_WRITE_SINGLE_REG     0x06
-#define MODBUS_FC_WRITE_MULTIPLE_REGS  0x10
-
-// =======================
-// Byte positions in Modbus RTU frames
-// =======================
-#define MODBUS_POS_SLAVE_ID             0   // Slave Address
-#define MODBUS_POS_FUNCTION_CODE        1   // Function Code
-#define MODBUS_POS_BYTE_COUNT           2   // Byte count in Read response
-#define MODBUS_POS_WRITE_BYTECOUNT      6   // Byte count in Write Multiple Registers request
-
-// =======================
-// Minimum lengths to read certain fields
-// =======================
-#define MODBUS_MINLEN_FUNC_CODE         2   // Need at least Slave ID + Function Code
-#define MODBUS_MINLEN_BYTE_COUNT        3   // Need at least Slave ID + Function Code + Byte Count
-#define MODBUS_MINLEN_WRITE_MULTI       7   // Need at least Slave ID + Func + Addr Hi/Lo + Qty Hi/Lo + ByteCount
-
-#define MODBUS_CRC_LEN                  2
-#define MODBUS_MIN_FRAME_LEN            7
-
-#define MODBUS_FC_READ_HOLDING_REGS     0x03
-#define MODBUS_FC_READ_INPUT_REGS       0x04
-#define MODBUS_FC_WRITE_SINGLE_REG      0x06
-#define MODBUS_FC_WRITE_MULTIPLE_REGS   0x10
-
-// Byte positions in Modbus responses
-#define MODBUS_BYTE_ADDR_HI             2
-#define MODBUS_BYTE_ADDR_LO             3
-#define MODBUS_BYTE_VALUE_HI            4
-#define MODBUS_BYTE_VALUE_LO            5
-#define MODBUS_BYTE_QTY_HI              4
-#define MODBUS_BYTE_QTY_LO              5
-
-// =======================
-// Frame length calculation macros
-// =======================
-// For Read Holding/Input Registers:
-#define MODBUS_LEN_READ_REGS(byte_count)   (MODBUS_MINLEN_BYTE_COUNT + (byte_count) + MODBUS_CRC_LEN)
-
-// For Write Single Register: Always 8 bytes
-#define MODBUS_LEN_WRITE_SINGLE()          (8)
-// For Write Multiple Register: Always 8 bytes
-#define MODBUS_LEN_WRITE_MULTIPLE_FIXED()  (8)
-
-// For Write Multiple Registers:
-#define MODBUS_LEN_WRITE_MULTIPLE(byte_count)  (MODBUS_MINLEN_WRITE_MULTI + (byte_count) + MODBUS_CRC_LEN)
-
 /* Private enumerate/structure ---------------------------------------- */
-/**
- * @brief Supported UART channels for Modbus RTU.
- */
-typedef enum {
-    MODBUS_UART1 = 0,
-    MODBUS_UART2 = 1
-} ModbusChannel;
+/* Private function prototypes ---------------------------------------- */
+
+static uint16_t Modbus_CRC16(           uint8_t *buf, uint8_t len);
+
+static uint16_t Modbus_GetFrameLength(  uint8_t *buf, uint16_t received_len);
+
+static void     s_modbus_init(          ModbusChannel channel,          ModbusRTU *ctx,
+                                        ModbusUartInterface uart_if,    uint8_t *tx_buf, uint8_t *rx_buf,
+                                        StaticSemaphore_t *rx_sem_buf,  StaticSemaphore_t *tx_sem_buf);
+
+static void Modbus_TxISRWrapper_UART1(void);
+static void Modbus_RxISRWrapper_UART1(void);
+static void Modbus_TxISRWrapper_UART2(void);
+static void Modbus_RxISRWrapper_UART2(void);
 
 /* Private variables -------------------------------------------------- */
 
 // ==========================
 // Private module variables
 // ==========================
-static ModbusRTU *modbus_ctx_uart1 = NULL;
-static ModbusRTU *modbus_ctx_uart2 = NULL;
+static ModbusRTU *modbus_ctx_uart1 = NULL;  ///< Modbus context pointer for UART1
+static ModbusRTU *modbus_ctx_uart2 = NULL;  ///< Modbus context pointer for UART2
 
 // =======================
 // Modbus context & buffers
 // =======================
-static uint8_t modbus1_tx_buf[64];
-static uint8_t modbus1_rx_buf[64];
-static StaticSemaphore_t modbus1_tx_sem;
-static StaticSemaphore_t modbus1_rx_sem;
+// TX/RX buffers and semaphores for Modbus channel 1
+static uint8_t modbus1_tx_buf[64];          ///< TX buffer for UART1
+static uint8_t modbus1_rx_buf[64];          ///< RX buffer for UART1
+static StaticSemaphore_t modbus1_tx_sem;    ///< TX semaphore buffer for UART1
+static StaticSemaphore_t modbus1_rx_sem;    ///< RX semaphore buffer for UART1
 
-static uint8_t modbus2_tx_buf[64];
-static uint8_t modbus2_rx_buf[64];
-static StaticSemaphore_t modbus2_tx_sem;
-static StaticSemaphore_t modbus2_rx_sem;
+// TX/RX buffers and semaphores for Modbus channel 2
+static uint8_t modbus2_tx_buf[64];          ///< TX buffer for UART2
+static uint8_t modbus2_rx_buf[64];          ///< RX buffer for UART2
+static StaticSemaphore_t modbus2_tx_sem;    ///< TX semaphore buffer for UART2
+static StaticSemaphore_t modbus2_rx_sem;    ///< RX semaphore buffer for UART2
 
 // =======================
-// UART interface cho Modbus
+// UART interface for Modbus
 // =======================
+// UART1 hardware interface mapping to MCC generated functions
 static const ModbusUartInterface uart1_if = {
-    .IsTxReady = UART1_IsTxReady,                       // MCC gen
-    .WriteByte = UART1_Write,                           // MCC gen
-    .IsRxReady = UART1_IsRxReady,                       // MCC gen
-    .ReadByte = UART1_Read,                             // MCC gen
-    .SetRxInterruptHandler = UART1_SetRxInterruptHandler, // MCC gen
-    .SetTxInterruptHandler = UART1_SetTxInterruptHandler  // MCC gen
+    .IsTxReady = UART1_IsTxReady,                         ///< Check if TX is ready (MCC generated)
+    .WriteByte = UART1_Write,                             ///< Write a byte (MCC generated)
+    .IsRxReady = UART1_IsRxReady,                         ///< Check if RX is ready (MCC generated)
+    .ReadByte = UART1_Read,                               ///< Read a byte (MCC generated)
+    .SetRxInterruptHandler = UART1_SetRxInterruptHandler, ///< Set RX ISR (MCC generated)
+    .SetTxInterruptHandler = UART1_SetTxInterruptHandler  ///< Set TX ISR (MCC generated)
 };
 
+// UART2 hardware interface mapping to MCC generated functions
 static const ModbusUartInterface uart2_if = {
-    .IsTxReady = UART2_IsTxReady,                       // MCC gen
-    .WriteByte = UART2_Write,                           // MCC gen
-    .IsRxReady = UART2_IsRxReady,                       // MCC gen
-    .ReadByte = UART2_Read,                             // MCC gen
-    .SetRxInterruptHandler = UART2_SetRxInterruptHandler, // MCC gen
-    .SetTxInterruptHandler = UART2_SetTxInterruptHandler  // MCC gen
+    .IsTxReady = UART2_IsTxReady,                         ///< Check if TX is ready (MCC generated)
+    .WriteByte = UART2_Write,                             ///< Write a byte (MCC generated)
+    .IsRxReady = UART2_IsRxReady,                         ///< Check if RX is ready (MCC generated)
+    .ReadByte = UART2_Read,                               ///< Read a byte (MCC generated)
+    .SetRxInterruptHandler = UART2_SetRxInterruptHandler, ///< Set RX ISR (MCC generated)
+    .SetTxInterruptHandler = UART2_SetTxInterruptHandler  ///< Set TX ISR (MCC generated)
 };
 
-/* Private function prototypes ---------------------------------------- */
-// ==== UART1 Wrappers ====
-static void Modbus_TxISRWrapper_UART1(void);
-static void Modbus_RxISRWrapper_UART1(void);
+/** 
+ * @brief Modbus hardware configurations
+ */
+static const ModbusHwConfig modbus_hw_cfg[] = {
+    {   MODBUS_SENSOR,            ///< UART1 channel
+        &modbus_ctx_uart1,       ///< Pointer to context for UART1
+        &uart1_if,               ///< UART1 interface
+        modbus1_tx_buf,          ///< TX buffer
+        modbus1_rx_buf,          ///< RX buffer
+        &modbus1_tx_sem,         ///< TX semaphore
+        &modbus1_rx_sem,         ///< RX semaphore
+        Modbus_RxISRWrapper_UART1, ///< RX ISR wrapper
+        Modbus_TxISRWrapper_UART1  ///< TX ISR wrapper
+    },
 
-// ==== UART2 Wrappers ====
-static void Modbus_TxISRWrapper_UART2(void);
-static void Modbus_RxISRWrapper_UART2(void);
-
-static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len);
-static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len);
-static void s_modbus_init(  ModbusChannel channel, ModbusRTU *ctx,
-                            ModbusUartInterface uart_if, uint8_t *tx_buf, uint8_t *rx_buf,
-                            StaticSemaphore_t *rx_sem_buf, StaticSemaphore_t *tx_sem_buf) ;
+    {   MODBUS_DEBUG,            ///< UART2 channel
+        &modbus_ctx_uart2,       ///< Pointer to context for UART2
+        &uart2_if,               ///< UART2 interface
+        modbus2_tx_buf,          ///< TX buffer
+        modbus2_rx_buf,          ///< RX buffer
+        &modbus2_tx_sem,         ///< TX semaphore
+        &modbus2_rx_sem,         ///< RX semaphore
+        Modbus_RxISRWrapper_UART2, ///< RX ISR wrapper
+        Modbus_TxISRWrapper_UART2  ///< TX ISR wrapper
+    }
+};
 
 /* Public variables --------------------------------------------------- */
 /* Private function definitions --------------------------------------- */
-static void Modbus_TxISRWrapper_UART1(void) { Modbus_TxHandler(modbus_ctx_uart1); }
-static void Modbus_RxISRWrapper_UART1(void) { Modbus_RxHandler(modbus_ctx_uart1); }
-static void Modbus_TxISRWrapper_UART2(void) { Modbus_TxHandler(modbus_ctx_uart2); }
-static void Modbus_RxISRWrapper_UART2(void) { Modbus_RxHandler(modbus_ctx_uart2); }
 
-static void s_modbus_init(  ModbusChannel channel, ModbusRTU *ctx,
-                            ModbusUartInterface uart_if, uint8_t *tx_buf, uint8_t *rx_buf,
-                            StaticSemaphore_t *rx_sem_buf, StaticSemaphore_t *tx_sem_buf) 
-{
-    // Assign interface and buffers
-    ctx->iface = uart_if;
-    ctx->tx_buffer = tx_buf;
-    ctx->rx_buffer = rx_buf;
-    ctx->rx_index = 0;
-
-    // Create static semaphores
-    ctx->rx_semaphore = xSemaphoreCreateBinaryStatic(rx_sem_buf);
-    ctx->tx_semaphore = xSemaphoreCreateBinaryStatic(tx_sem_buf);
-
-    // Attach context and register ISR
-    if (channel == MODBUS_UART1) {
-        modbus_ctx_uart1 = ctx;
-        uart_if.SetRxInterruptHandler(Modbus_RxISRWrapper_UART1);
-        uart_if.SetTxInterruptHandler(Modbus_TxISRWrapper_UART1);
-    } 
-    else if (channel == MODBUS_UART2) {
-        modbus_ctx_uart2 = ctx;
-        uart_if.SetRxInterruptHandler(Modbus_RxISRWrapper_UART2);
-        uart_if.SetTxInterruptHandler(Modbus_TxISRWrapper_UART2);
-    }
+/**
+ * @brief UART1 TX interrupt wrapper for Modbus.
+ *
+ * This ISR wrapper redirects the UART1 TX interrupt
+ * to the Modbus transmit handler with the correct context.
+ */
+static void Modbus_TxISRWrapper_UART1(void) 
+{ 
+    Modbus_TxHandler(modbus_ctx_uart1); 
 }
 
+/**
+ * @brief UART1 RX interrupt wrapper for Modbus.
+ *
+ * This ISR wrapper redirects the UART1 RX interrupt
+ * to the Modbus receive handler with the correct context.
+ */
+static void Modbus_RxISRWrapper_UART1(void) 
+{ 
+    Modbus_RxHandler(modbus_ctx_uart1); 
+}
+
+/**
+ * @brief UART2 TX interrupt wrapper for Modbus.
+ *
+ * This ISR wrapper redirects the UART2 TX interrupt
+ * to the Modbus transmit handler with the correct context.
+ */
+static void Modbus_TxISRWrapper_UART2(void) 
+{ 
+    Modbus_TxHandler(modbus_ctx_uart2); 
+}
+
+/**
+ * @brief UART2 RX interrupt wrapper for Modbus.
+ *
+ * This ISR wrapper redirects the UART2 RX interrupt
+ * to the Modbus receive handler with the correct context.
+ */
+static void Modbus_RxISRWrapper_UART2(void) 
+{ 
+    Modbus_RxHandler(modbus_ctx_uart2); 
+}
+
+/**
+ * @brief Initialize a Modbus context with buffers, interface, and semaphores.
+ *
+ * @param channel       Modbus channel (e.g., MODBUS_SENSOR, MODBUS_DEBUG)
+ * @param ctx           Pointer to ModbusRTU context structure
+ * @param uart_if       UART interface for Modbus (read, write, ISR handlers)
+ * @param tx_buf        Pointer to transmit buffer
+ * @param rx_buf        Pointer to receive buffer
+ * @param rx_sem_buf    Pointer to static memory for RX semaphore
+ * @param tx_sem_buf    Pointer to static memory for TX semaphore
+ */
+static void s_modbus_init(ModbusChannel channel, ModbusRTU *ctx,
+                          ModbusUartInterface uart_if,
+                          uint8_t *tx_buf, uint8_t *rx_buf,
+                          StaticSemaphore_t *rx_sem_buf, StaticSemaphore_t *tx_sem_buf) 
+{
+    ctx->iface       = uart_if;
+    ctx->tx_buffer   = tx_buf;
+    ctx->rx_buffer   = rx_buf;
+    ctx->rx_index    = 0;
+    ctx->rx_semaphore = xSemaphoreCreateBinaryStatic(rx_sem_buf);
+    ctx->tx_semaphore = xSemaphoreCreateBinaryStatic(tx_sem_buf);
+}
+
+/**
+ * @brief Compute CRC16 checksum for a Modbus frame.
+ *
+ * @param buf   Pointer to buffer containing frame data
+ * @param len   Length of the buffer in bytes
+ *
+ * @return 16-bit CRC value
+ */
 static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len)
 {
     uint16_t crc = 0xFFFF;
+    uint8_t pos;
+    uint8_t i;
 
-    for (uint8_t pos = 0; pos < len; pos++) {
+    for (pos = 0; pos < len; pos++) {
         crc ^= (uint16_t)buf[pos];
-        for (uint8_t i = 0; i < 8; i++) {
+        for (i = 0; i < 8; i++) {
             if (crc & 0x0001) {
                 crc >>= 1;
                 crc ^= 0xA001;
@@ -184,8 +203,24 @@ static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len)
     return crc;
 }
 
-// Returns full Modbus RTU frame length (including CRC) if determinable,
-// Returns 0 if not enough data to determine yet
+/**
+ * @brief Determine the full expected length of a Modbus RTU frame.
+ *
+ * This function inspects the received buffer to decide how many bytes 
+ * a complete Modbus frame should have, based on the function code and 
+ * the content of the PDU.
+ *
+ * @param buf           Pointer to received Modbus frame buffer
+ * @param received_len  Number of bytes currently received
+ *
+ * @return 
+ * - 0 if not enough data is available or function code is unsupported
+ * - Expected frame length (in bytes) if valid
+ *
+ * @note 
+ * This function helps the receiver decide whether it has already 
+ * received a complete Modbus RTU frame before processing.
+ */
 static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len)
 {
     if (received_len < MODBUS_MINLEN_FUNC_CODE)
@@ -216,44 +251,70 @@ static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len)
 
 /* Function definitions ----------------------------------------------- */
 
-void Modbus_Init(uint8_t channel, ModbusRTU *ctx)
+/**
+ * @brief Initialize a Modbus RTU instance for a specified UART channel.
+ * 
+ * @param channel    UART channel (UART1 or UART2)
+ * @param ctx        Pointer to ModbusRTU context structure
+ */
+void Modbus_Init(ModbusChannel channel, ModbusRTU *ctx)
 {
-    switch (channel)
-    {
-    case READ_SENSOR:
-        s_modbus_init(  MODBUS_UART1, ctx, uart1_if,
-                        modbus1_tx_buf, modbus1_rx_buf,
-                        &modbus1_rx_sem, &modbus1_tx_sem);
-        break;
+    uint8_t i;
+    const ModbusHwConfig *cfg;
 
-    case DEBUG_SER_PORT:
-        s_modbus_init(  MODBUS_UART2, ctx, uart2_if,
-                        modbus2_tx_buf, modbus2_rx_buf,
-                        &modbus2_rx_sem, &modbus2_tx_sem);
-        break;
+    for (i = 0; i < ARRAY_SIZE(modbus_hw_cfg); i++) {
+        cfg = &modbus_hw_cfg[i];
+        if (cfg->channel == channel) {
+            s_modbus_init(channel, ctx, *(cfg->uart_if),
+                          cfg->tx_buf, cfg->rx_buf,
+                          cfg->rx_sem, cfg->tx_sem);
 
-    default:
-        break;
+            *(cfg->ctx_ptr) = ctx;
+            cfg->uart_if->SetRxInterruptHandler(cfg->RxISRWrapper);
+            cfg->uart_if->SetTxInterruptHandler(cfg->TxISRWrapper);
+            break;
+        }
     }
 }
 
+/**
+ * @brief Build a Modbus RTU request frame.
+ * 
+ * @param frame     Output buffer to store the request frame
+ * @param slave_id  Modbus slave address
+ * @param function  Modbus function code
+ * @param address   Start register address
+ * @param count     Number of registers
+ * @return Number of bytes written to the frame
+ */
 uint8_t Modbus_BuildRequest(uint8_t *frame, uint8_t slave_id, uint8_t function,
                             uint16_t address, uint16_t count)
 {
-    frame[0] = slave_id;
-    frame[1] = function;
-    frame[2] = address >> 8;
-    frame[3] = address & 0xFF;
-    frame[4] = count >> 8;
-    frame[5] = count & 0xFF;
+    uint16_t crc;
 
-    uint16_t crc = Modbus_CRC16(frame, 6);
-    frame[6] = crc & 0xFF;
-    frame[7] = crc >> 8;
+    frame[MODBUS_REQ_SLAVE_ID] = slave_id;
+    frame[MODBUS_REQ_FUNCTION] = function;
+    frame[MODBUS_REQ_ADDR_HI]  = address >> 8;
+    frame[MODBUS_REQ_ADDR_LO]  = address & 0xFF;
+    frame[MODBUS_REQ_COUNT_HI] = count >> 8;
+    frame[MODBUS_REQ_COUNT_LO] = count & 0xFF;
 
-    return 8; // Standard Modbus request frame length
+    crc = Modbus_CRC16(frame, MODBUS_REQ_COUNT_LO + 1);
+    frame[MODBUS_REQ_CRC_LO] = crc & 0xFF;
+    frame[MODBUS_REQ_CRC_HI] = crc >> 8;
+
+    return MODBUS_REQ_FRAME_LEN; // Standard Modbus request frame length
 }
 
+/**
+ * @brief Send a Modbus RTU frame.
+ * 
+ * @param ctx     Pointer to ModbusRTU context
+ * @param frame   Pointer to frame buffer
+ * @param length  Frame length in bytes
+ * @param timeout Maximum time to wait for TX completion
+ * @return true on success, false on timeout or error
+ */
 bool Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, TickType_t timeout)
 {
     // Send each byte
@@ -268,19 +329,32 @@ bool Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, TickType_t
     return false;
 }
 
+/**
+ * @brief Parse a Modbus RTU response frame and extract one register value.
+ * 
+ * @param buffer    Pointer to received frame buffer
+ * @param len       Length of the received frame
+ * @param out_data  Pointer to store extracted 16-bit register value
+ * @return true if parsing is successful and CRC is valid, false otherwise
+ */
 bool Modbus_ParseResponse(uint8_t *buffer, uint8_t len, uint16_t *out_data)
 {
+    uint16_t crc_calc;
+    uint16_t crc_recv;
+    uint8_t function_code;
+    uint8_t byte_count;
+
     if (len < (MODBUS_MIN_FRAME_LEN - MODBUS_CRC_LEN))
         return false; // Too short to be valid
 
     // ==== 1. Check CRC ====
-    uint16_t crc_calc = Modbus_CRC16(buffer, len - MODBUS_CRC_LEN);
-    uint16_t crc_recv = buffer[len - MODBUS_CRC_LEN] | (buffer[len - 1] << 8);
+    crc_calc = Modbus_CRC16(buffer, len - MODBUS_CRC_LEN);
+    crc_recv = buffer[len - MODBUS_CRC_LEN] | (buffer[len - 1] << 8);
     if (crc_calc != crc_recv) 
         return false; // CRC mismatch
 
     // ==== 2. Parse based on Function Code ====
-    uint8_t function_code = buffer[MODBUS_POS_FUNCTION_CODE];
+    function_code = buffer[MODBUS_POS_FUNCTION_CODE];
 
     switch (function_code)
     {
@@ -288,7 +362,7 @@ bool Modbus_ParseResponse(uint8_t *buffer, uint8_t len, uint16_t *out_data)
         case MODBUS_FC_READ_INPUT_REGS:
         {
             // Response: [Slave ID][Func][ByteCount][Data...][CRC]
-            uint8_t byte_count = buffer[MODBUS_POS_BYTE_COUNT];
+            byte_count = buffer[MODBUS_POS_BYTE_COUNT];
             if (len != MODBUS_LEN_READ_REGS(byte_count))
                 return false; // Length mismatch
 
@@ -325,6 +399,11 @@ bool Modbus_ParseResponse(uint8_t *buffer, uint8_t len, uint16_t *out_data)
     return true;
 }
 
+/**
+ * @brief TX ISR handler function (should be called from the registered TX ISR).
+ * 
+ * @param ctx Pointer to the ModbusRTU context associated with the UART
+ */
 void Modbus_TxHandler(ModbusRTU *ctx)
 {
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
@@ -332,8 +411,14 @@ void Modbus_TxHandler(ModbusRTU *ctx)
     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
 
+/**
+ * @brief RX ISR handler function (should be called from the registered RX ISR).
+ * 
+ * @param ctx Pointer to the ModbusRTU context associated with the UART
+ */
 void Modbus_RxHandler(ModbusRTU *ctx)
 {
+    BaseType_t xHigherPriorityTaskWoken;
     uint8_t frame_length = 0;
 
     if (ctx->iface.IsRxReady()) {
@@ -343,12 +428,11 @@ void Modbus_RxHandler(ModbusRTU *ctx)
     frame_length = Modbus_GetFrameLength(ctx->rx_buffer, ctx->rx_index);
 
     if ((ctx->rx_index >= frame_length) && (frame_length != 0)) { 
-        BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+        xHigherPriorityTaskWoken = pdFALSE;
         xSemaphoreGiveFromISR(ctx->rx_semaphore, &xHigherPriorityTaskWoken);
         portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
         ctx->rx_index = 0;
     }
 }
-/* Main function  ----------------------------------------------- */
 
 /* End of file -------------------------------------------------------- */
