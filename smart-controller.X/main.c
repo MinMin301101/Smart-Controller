@@ -47,30 +47,16 @@
 */
 #include "system.h"
 #include "pin_manager.h"
-#include "led_7seg.h"
-#include "uart2.h"
+#include "segment_led.h"
 #include "debug_print.h"
 #include "FreeRTOS.h"
 #include "task.h"
-#include "queue.h"
-#include "croutine.h"
-
-void vTask1(void *pvParameters) {
-    while(1) {
-        DEBUG_PRINT( LV_INFOR, "Task 1 is running!\n\r");
-        vTaskDelay(1000);
-    }
-}
-
-void vTask2(void *pvParameters) {
-    while(1) {
-        DEBUG_PRINT( LV_INFOR, "Task 2 is running!\n\r");
-        vTaskDelay(1000);
-    }
-}
+#include "semphr.h"
+#include "modbus_rtu.h"
+#include "eeprom.h"
 
 volatile uint8_t hours = 00, minutes = 0, seconds = 0, tick = 0;
-
+volatile uint16_t temp = 0;
 void vTaskClockDisplay(void *pvParameters) {
     uint8_t row_1[4];
     uint8_t row_2[4];
@@ -87,7 +73,7 @@ void vTaskClockDisplay(void *pvParameters) {
         row_2[1] = seconds % 10;
         row_2[2] = tick / 10;
         row_2[3] = tick % 10;
-        led_7seg_digit(row_1[col], row_2[col], col);
+        segment_led_digit(row_1[col], row_2[col], col);
         col = (col + 1) % 4;
 
         ms_count += 1;
@@ -107,25 +93,125 @@ void vTaskClockDisplay(void *pvParameters) {
     }
 }
 
+void vTaskTempDisplay(void *pvParameters) {
+    uint8_t row_1[4] = {0};
+    uint8_t row_2[4] = {0};
+    uint8_t col = 0;
+    TickType_t lastWake = xTaskGetTickCount();
+
+    for (;;) {
+        row_2[0] = temp / 1000;
+        row_2[1] = temp / 100;
+        row_2[2] = (temp % 100) / 10;
+        row_2[3] = (temp % 100) % 10;
+        segment_led_digit(row_1[col], row_2[col], col);
+        col = (col + 1) % 4;
+        vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(1));
+    }
+}
+
+// =======================
+// Modbus context & buffers
+// =======================
+static ModbusRTU modbus_sensor;
+
+// =======================
+// Task: Modbus Master test
+// =======================
+void vTaskModbusMaster(void *pvParameters)
+{
+    uint8_t frame[8];
+    uint16_t data = 0;
+    for (;;) {
+        uint8_t len = Modbus_BuildRequest(frame, 1, 0x03, 0x0000, 1);
+        DEBUG_PRINT(LV_TRACE ,"Master: Sending request...\n\r");
+        Modbus_SendFrame(&modbus_sensor, frame, len, pdMS_TO_TICKS(1000));
+
+        if (xSemaphoreTake(modbus_sensor.rx_semaphore, pdMS_TO_TICKS(500)) == pdTRUE) {
+             if (Modbus_ParseResponse(modbus_sensor.rx_buffer, modbus_sensor.rx_index, &data)) {
+                temp = data;
+                DEBUG_PRINT(LV_INFOR ,"Master: Received data = %d\n\r", data);
+             }
+             else {
+                DEBUG_PRINT(LV_ERR ,"Master: CRC error!\n\r");
+             }
+        }
+        else {
+            DEBUG_PRINT(LV_ERR ,"Master: Timeout waiting for response!\n\r");
+        }
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
+#define TEST_ADDR  0x0010
+
+static void vEEPROM_TestTask(void *pvParameters)
+{
+    const char test_str[] = "Hello EEPROM!";
+    char read_buf[sizeof(test_str)];
+    EEPROM_Status_t res;
+    uint16_t len;
+    
+    (void) pvParameters;
+
+    for (;;)
+    {
+        printf("\r\n=== EEPROM TEST START ===\r\n");
+
+        /* --- Write data --- */
+        len = (uint16_t)strlen(test_str) + 1;
+        res = EEPROM_WriteBytes(TEST_ADDR, (const uint8_t *)test_str, len, 1000);
+        // res = EEPROM_EraseAll(1000);
+        if (res != EEPROM_OK)
+        {
+            printf("EEPROM write failed!\r\n");
+        }
+        else
+        {
+            printf("EEPROM write OK\r\n");
+        }
+
+        /* --- Read data --- */
+        memset(read_buf, 0, sizeof(read_buf));
+        res = EEPROM_ReadBytes(TEST_ADDR, (uint8_t *)read_buf, len, 1000);
+        if (res != EEPROM_OK)
+        {
+            printf("EEPROM read failed!\r\n");
+        }
+        else
+        {
+            printf("EEPROM read OK: %s\r\n", read_buf);
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(2000));
+    }
+}
+
 /*
                          Main application
  */
 int main(void)
 {
     SYSTEM_Initialize();
+
+    // Init Modbus with static semaphore
+    Modbus_Init(MODBUS_SENSOR, &modbus_sensor);
+
+    /* Init EEPROM driver */
+    EEPROM_Init();
+
     // Create task
-    xTaskCreate(vTask1, "T1", 256, NULL, 2, NULL);
-    xTaskCreate(vTask2, "T2", 256, NULL, 1, NULL);
-    xTaskCreate(vTaskClockDisplay, "Display", 256, NULL, 3, NULL);
+    // xTaskCreate(vTaskClockDisplay, "Display", 256, NULL, 3, NULL);
+    xTaskCreate(vTaskTempDisplay, "Display", 256, NULL, 1, NULL);
+    xTaskCreate(vTaskModbusMaster, "Mobus", 512, NULL, 2, NULL);
+    xTaskCreate(vEEPROM_TestTask, "EEPROM_Test", 512, NULL, 1, NULL);
     vTaskStartScheduler();
-    
+
     // Should never reach here
     while (1) {
-        
     }
     return 1; 
 }
 /**
  End of File
 */
-

@@ -10,6 +10,11 @@
             <make-dep-projects/>
             <sourceRootList>
                 <sourceRootElem>.</sourceRootElem>
+                <sourceRootElem>../Source/FreeRTOS</sourceRootElem>
+                <sourceRootElem>../Source/MiddleWare/EEPROM</sourceRootElem>
+                <sourceRootElem>../Source/MiddleWare/modbus_RTU</sourceRootElem>
+                <sourceRootElem>../Source/MiddleWare/Segment_Led</sourceRootElem>
+                <sourceRootElem>../Source/DebugPrint</sourceRootElem>
             </sourceRootList>
             <confList>
                 <confElem>
