@@ -78,6 +78,17 @@ EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf,
 EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf,
                                  uint16_t len, uint32_t timeoutMs);
 
+/**
+ * @brief  Erase the entire EEPROM by writing 0xFF to all addresses.
+ * @param  timeoutMs: Maximum time to wait for each write operation (in milliseconds)
+ * @retval EEPROM_OK if the erase operation succeeds
+ *         EEPROM_FAIL if any write fails
+ *
+ * This function writes the default value 0xFF to the entire EEPROM in chunks.
+ * It uses EEPROM_WriteBytes(), which handles page boundaries automatically.
+ */
+EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs);
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

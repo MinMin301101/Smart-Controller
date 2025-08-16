@@ -163,7 +163,9 @@ static void vEEPROM_TestTask(void *pvParameters)
 
         // /* --- Ghi dữ liệu --- */
         len = (uint16_t)strlen(test_str) + 1; // +1 để lưu null terminator
-        res = EEPROM_WritePage(TEST_ADDR, (const uint8_t *)test_str, len, 1000);
+        // res = EEPROM_WritePage(TEST_ADDR, (const uint8_t *)test_str, len, 1000);
+        res = EEPROM_WriteBytes(TEST_ADDR, (const uint8_t *)test_str, len, 1000);
+        // res = EEPROM_EraseAll(1000);
         if (res != EEPROM_OK)
         {
             printf("EEPROM write failed!\r\n");
@@ -198,7 +200,7 @@ int main(void)
     SYSTEM_Initialize();
 
     // Init Modbus with static semaphore
-    Modbus_Init(MODBUS_SENSOR, &modbus1);
+    Modbus_Init(MODBUS_SENSOR, &modbus_sensor);
 
     /* Init EEPROM driver (tạo mutex bên trong) */
     EEPROM_Init();

@@ -17,8 +17,12 @@
 /* Private defines ---------------------------------------------------- */
 /* Private macros ----------------------------------------------------- */
 
-#define EEPROM_I2C_ADDRESS_7BIT   0x50
-#define EEPROM_PAGE_SIZE          128U
+#define EEPROM_I2C_ADDRESS_7BIT     0x50
+#define EEPROM_PAGE_SIZE            128U
+#define EEPROM_SIZE_BYTES           65536   /* 24LC512 = 64KB */
+#define EEPROM_FILL_VALUE           0xFF
+#define EEPROM_CHUNK_SIZE           128     /* write size per chunk, must be <= page size */
+
 
 /* Private enumerate/structure ---------------------------------------- */
 /* Private variables -------------------------------------------------- */
@@ -31,21 +35,35 @@ static SemaphoreHandle_t eeprom_done_sem = NULL;        /* Semaphore used to sig
 static volatile I2C1_MESSAGE_STATUS eeprom_last_status; /* Last status set by I2C ISR (volatile because updated in ISR) */
 
 /* Private function prototypes ---------------------------------------- */
+
 static void i2c1_completion_notify_cb(I2C1_MESSAGE_STATUS status);
-static I2C1_MESSAGE_STATUS eeprom_wait_for_completion(uint32_t timeoutMs);
 static void build_memaddr(uint32_t memAddress, uint8_t *addrBuf);
+static I2C1_MESSAGE_STATUS eeprom_wait_for_completion(uint32_t timeoutMs);
+
 
 /* Public variables --------------------------------------------------- */
 /* Private function definitions --------------------------------------- */
 
-/* Build EEPROM 16-bit memory address */
+/**
+ * @brief Build a 2-byte EEPROM memory address from a 32-bit address.
+ *
+ * @param memAddress  EEPROM memory address
+ * @param addrBuf     Pointer to 2-byte buffer where the address will be stored
+ */
 static void build_memaddr(uint32_t memAddress, uint8_t *addrBuf)
 {
     addrBuf[0] = (uint8_t)((memAddress >> 8) & 0xFF);
     addrBuf[1] = (uint8_t)(memAddress & 0xFF);
 }
 
-/* Wait for transaction completion using semaphore */
+/**
+ * @brief Wait for I2C transaction completion using a semaphore.
+ *
+ * This function blocks until the transaction is complete or the timeout expires.
+ *
+ * @param timeoutMs   Timeout in milliseconds
+ * @return            Transaction result status (success/fail/timeout)
+ */
 static I2C1_MESSAGE_STATUS eeprom_wait_for_completion(uint32_t timeoutMs)
 {
     if (xSemaphoreTake(eeprom_done_sem, pdMS_TO_TICKS(timeoutMs)) == pdTRUE) {
@@ -54,8 +72,15 @@ static I2C1_MESSAGE_STATUS eeprom_wait_for_completion(uint32_t timeoutMs)
     return I2C1_MESSAGE_FAIL; // timeout
 }
 
-/* ISR callback called from I2C driver (ISR-context)
-   This must be registered via I2C1_SetCompletionCallback(). */
+/**
+ * @brief ISR callback invoked when I2C1 transaction completes.
+ *
+ * This function is called from I2C driver ISR context and must be registered
+ * via I2C1_SetCompletionCallback(). It updates the transaction status and
+ * releases the semaphore to unblock the waiting task.
+ *
+ * @param status  Transaction completion status provided by the I2C driver
+ */
 static void i2c1_completion_notify_cb(I2C1_MESSAGE_STATUS status)
 {
     BaseType_t xHigherPriorityTaskWoken;
@@ -75,6 +100,9 @@ static void i2c1_completion_notify_cb(I2C1_MESSAGE_STATUS status)
 
 /* Public functions --------------------------------------------------- */
 
+/**
+ * @brief Initialize the EEPROM driver and synchronization primitives.
+ */
 void EEPROM_Init(void)
 {
     /* Initialize state variable and register I2C driver completion callback */
@@ -102,6 +130,15 @@ void EEPROM_Init(void)
     }
 }
 
+/**
+ * @brief Read bytes from EEPROM (blocking until completion).
+ *
+ * @param memAddress EEPROM memory start address
+ * @param pBuf       Pointer to buffer for storing read data
+ * @param len        Number of bytes to read
+ * @param timeoutMs  Timeout in milliseconds
+ * @return           EEPROM_OK on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
+ */
 EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
     uint8_t addrBuf[2];                             /* Buffer for the 2-byte memory address */
@@ -144,6 +181,15 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t le
     return EEPROM_OK;
 }
 
+/**
+ * @brief Write a single EEPROM page (len <= page size).
+ *
+ * @param memAddress EEPROM memory start address (page-aligned)
+ * @param pBuf       Pointer to data buffer to write
+ * @param len        Number of bytes to write (must be <= page size)
+ * @param timeoutMs  Timeout in milliseconds
+ * @return           EEPROM_OK on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
+ */
 EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
     I2C1_MESSAGE_STATUS status;
@@ -187,44 +233,101 @@ EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint1
     return EEPROM_OK;
 }
 
+/**
+ * @brief Write bytes to EEPROM (blocking until completion).
+ *
+ * @param memAddress EEPROM memory start address
+ * @param pBuf       Pointer to data buffer to write
+ * @param len        Number of bytes to write
+ * @param timeoutMs  Timeout in milliseconds
+ * @return           EEPROM_OK on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
+ */
 EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
-    uint32_t addr;
+    EEPROM_Status_t result = EEPROM_OK;
+    uint16_t page_offset;
+    uint16_t space_in_page;
+    uint16_t to_write;
     uint16_t remaining;
-    const uint8_t *p;
-    uint16_t pageOffset;
-    uint16_t spaceInPage;
-    uint16_t toWrite;
-    EEPROM_Status_t result;
 
     if (pBuf == NULL) return EEPROM_FAIL;
-    else if (len == 0) return EEPROM_FAIL;
+    else if (len == 0U) return EEPROM_FAIL;
 
-    addr = memAddress;
     remaining = len;
-    p = pBuf;
-    result = EEPROM_OK;
 
-    while (remaining)
+    while (remaining != 0U)
     {
-        pageOffset = (uint16_t)(addr % EEPROM_PAGE_SIZE);
-        spaceInPage = (uint16_t)(EEPROM_PAGE_SIZE - pageOffset);
-        if (remaining < spaceInPage) toWrite = remaining;
-        else toWrite = spaceInPage;
+        page_offset = (uint16_t)(memAddress % EEPROM_PAGE_SIZE);
+        space_in_page = (uint16_t)(EEPROM_PAGE_SIZE - page_offset);
 
-        if (EEPROM_WritePage(addr, p, toWrite, timeoutMs) != EEPROM_OK)
+        if (remaining < space_in_page) to_write = remaining;
+        else to_write = space_in_page;
+
+        if (EEPROM_WritePage(memAddress, pBuf, to_write, timeoutMs) != EEPROM_OK)
         {
             result = EEPROM_FAIL;
             break;
         }
 
         /* next chunk */
-        addr += toWrite;
-        p += toWrite;
-        remaining -= toWrite;
+        memAddress += to_write;
+        pBuf += to_write;
+        remaining -= to_write;
     }
 
     return result;
+}
+
+/**
+ * @brief  Erase the entire EEPROM by writing 0xFF to all addresses.
+ * @param  timeoutMs: Maximum time to wait for each write operation (in milliseconds)
+ * @retval EEPROM_OK if the erase operation succeeds
+ *         EEPROM_FAIL if any write fails
+ *
+ * This function writes the default value 0xFF to the entire EEPROM in chunks.
+ * It uses EEPROM_WriteBytes(), which handles page boundaries automatically.
+ */
+EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
+{
+    EEPROM_Status_t status;
+    uint8_t buffer[EEPROM_CHUNK_SIZE];
+    uint32_t addr;
+    uint16_t i;
+    uint16_t len;
+
+    status = EEPROM_OK;
+
+    /* Fill the buffer with default value 0xFF */
+    for (i = 0; i < EEPROM_CHUNK_SIZE; i++)
+    {
+        buffer[i] = EEPROM_FILL_VALUE;
+    }
+
+    addr = 0;
+
+    /* Loop through the entire EEPROM */
+    while (addr < EEPROM_SIZE_BYTES)
+    {
+        len = EEPROM_CHUNK_SIZE;
+
+        /* Ensure we do not write beyond EEPROM size */
+        if ((addr + len) > EEPROM_SIZE_BYTES)
+        {
+            len = (uint16_t)(EEPROM_SIZE_BYTES - addr);
+        }
+
+        /* Write a chunk of data */
+        status = EEPROM_WriteBytes(addr, buffer, len, timeoutMs);
+        if (status != EEPROM_OK)
+        {
+            return EEPROM_FAIL; /* Return immediately on failure */
+        }
+
+        /* Move to the next chunk */
+        addr += len;
+    }
+
+    return EEPROM_OK;
 }
 
 /* End of file */
