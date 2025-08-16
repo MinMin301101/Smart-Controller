@@ -37,6 +37,21 @@ typedef enum {
     MODBUS_DEBUG = 1
 } ModbusChannel;
 
+// ==========================
+// Modbus RTU Return Codes
+// ==========================
+typedef enum {
+    MODBUS_OK              = 0x00,  // No error
+    MODBUS_ERR_ILLEGAL_FUN = 0x01,  // Function not supported
+    MODBUS_ERR_ILLEGAL_ADDR= 0x02,  // Invalid address
+    MODBUS_ERR_ILLEGAL_VAL = 0x03,  // Invalid value
+    MODBUS_ERR_SLAVE_FAIL  = 0x04,  // Slave device failure
+    MODBUS_ERR_ACK         = 0x05,  // Slave needs more time
+    MODBUS_ERR_BUSY        = 0x06,  // Slave busy
+    MODBUS_ERR_TIMEOUT     = 0x07,  // Timeout waiting for response
+    MODBUS_ERR_CRC         = 0x08   // CRC check failed
+} ModbusStatus_t;
+
 /**
  * @brief UART interface abstraction to decouple Modbus RTU from specific hardware.
  */
@@ -60,6 +75,7 @@ typedef struct {
     volatile uint8_t rx_index;      ///< Current index in RX buffer
     SemaphoreHandle_t rx_semaphore; ///< Semaphore released when RX is complete
     SemaphoreHandle_t tx_semaphore; ///< Semaphore released when TX is complete
+    SemaphoreHandle_t mutex;        ///< Mutex for exclusive access
 } ModbusRTU;
 
 /**
@@ -77,6 +93,7 @@ typedef struct {
     uint8_t *rx_buf;                        ///< Pointer to RX buffer
     StaticSemaphore_t *tx_sem;              ///< Pointer to TX semaphore buffer
     StaticSemaphore_t *rx_sem;              ///< Pointer to RX semaphore buffer
+    StaticSemaphore_t *mutex_sem;           ///< Pointer to Mutex semaphore buffer
     void (*RxISRWrapper)(void);             ///< RX interrupt handler wrapper
     void (*TxISRWrapper)(void);             ///< TX interrupt handler wrapper
 } ModbusHwConfig;
@@ -93,40 +110,6 @@ typedef struct {
 void Modbus_Init(ModbusChannel channel, ModbusRTU *ctx);
 
 /**
- * @brief Build a Modbus RTU request frame.
- * 
- * @param frame     Output buffer to store the request frame
- * @param slave_id  Modbus slave address
- * @param function  Modbus function code
- * @param address   Start register address
- * @param count     Number of registers
- * @return Number of bytes written to the frame
- */
-uint8_t Modbus_BuildRequest(uint8_t *frame, uint8_t slave_id, uint8_t function,
-                            uint16_t address, uint16_t count);
-
-/**
- * @brief Send a Modbus RTU frame.
- * 
- * @param ctx     Pointer to ModbusRTU context
- * @param frame   Pointer to frame buffer
- * @param length  Frame length in bytes
- * @param timeout Maximum time to wait for TX completion
- * @return true on success, false on timeout or error
- */
-bool Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, TickType_t timeout);
-
-/**
- * @brief Parse a Modbus RTU response frame and extract one register value.
- * 
- * @param buffer    Pointer to received frame buffer
- * @param len       Length of the received frame
- * @param out_data  Pointer to store extracted 16-bit register value
- * @return true if parsing is successful and CRC is valid, false otherwise
- */
-bool Modbus_ParseResponse(uint8_t *buffer, uint8_t len, uint16_t *out_data);
-
-/**
  * @brief TX ISR handler function (should be called from the registered TX ISR).
  * 
  * @param ctx Pointer to the ModbusRTU context associated with the UART
@@ -139,6 +122,35 @@ void Modbus_TxHandler(ModbusRTU *ctx);
  * @param ctx Pointer to the ModbusRTU context associated with the UART
  */
 void Modbus_RxHandler(ModbusRTU *ctx);
+
+
+// ==========================
+// Modbus RTU API Prototypes
+// ==========================
+
+// ---- Function Code 01: Read Coils ----
+ModbusStatus_t Modbus_RTU_Read_Coils(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint8_t *pData);
+
+// ---- Function Code 02: Read Discrete Inputs ----
+ModbusStatus_t Modbus_RTU_Read_DiscreteInputs(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint8_t *pData);
+
+// ---- Function Code 03: Read Holding Registers ----
+ModbusStatus_t Modbus_RTU_Read_HoldingRegisters(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint16_t *pData);
+
+// ---- Function Code 04: Read Input Registers ----
+ModbusStatus_t Modbus_RTU_Read_InputRegisters(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint16_t *pData);
+
+// ---- Function Code 05: Write Single Coil ----
+ModbusStatus_t Modbus_RTU_Write_SingleCoil(uint8_t slaveID, uint16_t coilAddr, uint8_t value);
+
+// ---- Function Code 06: Write Single Register ----
+ModbusStatus_t Modbus_RTU_Write_SingleRegister(uint8_t slaveID, uint16_t regAddr, uint16_t value);
+
+// ---- Function Code 15: Write Multiple Coils ----
+ModbusStatus_t Modbus_RTU_Write_MultipleCoils(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, const uint8_t *pData);
+
+// ---- Function Code 16: Write Multiple Holding Registers ----
+ModbusStatus_t Modbus_RTU_Write_MultipleRegisters(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, const uint16_t *pData);
 
 #ifdef __cplusplus
 }

@@ -56,7 +56,6 @@
 #include "eeprom.h"
 
 volatile uint8_t hours = 00, minutes = 0, seconds = 0, tick = 0;
-volatile uint16_t temp = 0;
 void vTaskClockDisplay(void *pvParameters) {
     uint8_t row_1[4];
     uint8_t row_2[4];
@@ -93,6 +92,7 @@ void vTaskClockDisplay(void *pvParameters) {
     }
 }
 
+volatile uint16_t temp = 0;
 void vTaskTempDisplay(void *pvParameters) {
     uint8_t row_1[4] = {0};
     uint8_t row_2[4] = {0};
@@ -118,27 +118,13 @@ static ModbusRTU modbus_sensor;
 // =======================
 // Task: Modbus Master test
 // =======================
-void vTaskModbusMaster(void *pvParameters)
+void vTaskModbus_03(void *pvParameters)
 {
-    uint8_t frame[8];
+    ModbusStatus_t result;
     uint16_t data = 0;
     for (;;) {
-        uint8_t len = Modbus_BuildRequest(frame, 1, 0x03, 0x0000, 1);
-        DEBUG_PRINT(LV_TRACE ,"Master: Sending request...\n\r");
-        Modbus_SendFrame(&modbus_sensor, frame, len, pdMS_TO_TICKS(1000));
-
-        if (xSemaphoreTake(modbus_sensor.rx_semaphore, pdMS_TO_TICKS(500)) == pdTRUE) {
-             if (Modbus_ParseResponse(modbus_sensor.rx_buffer, modbus_sensor.rx_index, &data)) {
-                temp = data;
-                DEBUG_PRINT(LV_INFOR ,"Master: Received data = %d\n\r", data);
-             }
-             else {
-                DEBUG_PRINT(LV_ERR ,"Master: CRC error!\n\r");
-             }
-        }
-        else {
-            DEBUG_PRINT(LV_ERR ,"Master: Timeout waiting for response!\n\r");
-        }
+        result = Modbus_RTU_Read_HoldingRegisters(1, 0x0000, 1, &data);
+        temp = data;
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
@@ -198,13 +184,13 @@ int main(void)
     Modbus_Init(MODBUS_SENSOR, &modbus_sensor);
 
     /* Init EEPROM driver */
-    EEPROM_Init();
+    // EEPROM_Init();
 
     // Create task
     // xTaskCreate(vTaskClockDisplay, "Display", 256, NULL, 3, NULL);
     xTaskCreate(vTaskTempDisplay, "Display", 256, NULL, 1, NULL);
-    xTaskCreate(vTaskModbusMaster, "Mobus", 512, NULL, 2, NULL);
-    xTaskCreate(vEEPROM_TestTask, "EEPROM_Test", 512, NULL, 1, NULL);
+    xTaskCreate(vTaskModbus_03, "Mobus", 512, NULL, 2, NULL);
+    // xTaskCreate(vEEPROM_TestTask, "EEPROM_Test", 512, NULL, 1, NULL);
     vTaskStartScheduler();
 
     // Should never reach here
