@@ -47,12 +47,10 @@
 */
 #include "system.h"
 #include "pin_manager.h"
-#include "led_7seg.h"
+#include "segment_led.h"
 #include "debug_print.h"
 #include "FreeRTOS.h"
 #include "task.h"
-#include "queue.h"
-#include "croutine.h"
 #include "semphr.h"
 #include "modbus_rtu.h"
 #include "eeprom.h"
@@ -75,7 +73,7 @@ void vTaskClockDisplay(void *pvParameters) {
         row_2[1] = seconds % 10;
         row_2[2] = tick / 10;
         row_2[3] = tick % 10;
-        led_7seg_digit(row_1[col], row_2[col], col);
+        segment_led_digit(row_1[col], row_2[col], col);
         col = (col + 1) % 4;
 
         ms_count += 1;
@@ -106,7 +104,7 @@ void vTaskTempDisplay(void *pvParameters) {
         row_2[1] = temp / 100;
         row_2[2] = (temp % 100) / 10;
         row_2[3] = (temp % 100) % 10;
-        led_7seg_digit(row_1[col], row_2[col], col);
+        segment_led_digit(row_1[col], row_2[col], col);
         col = (col + 1) % 4;
         vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(1));
     }
@@ -145,7 +143,6 @@ void vTaskModbusMaster(void *pvParameters)
     }
 }
 
-// Địa chỉ bắt đầu trong EEPROM để test
 #define TEST_ADDR  0x0010
 
 static void vEEPROM_TestTask(void *pvParameters)
@@ -161,9 +158,8 @@ static void vEEPROM_TestTask(void *pvParameters)
     {
         printf("\r\n=== EEPROM TEST START ===\r\n");
 
-        // /* --- Ghi dữ liệu --- */
-        len = (uint16_t)strlen(test_str) + 1; // +1 để lưu null terminator
-        // res = EEPROM_WritePage(TEST_ADDR, (const uint8_t *)test_str, len, 1000);
+        /* --- Write data --- */
+        len = (uint16_t)strlen(test_str) + 1;
         res = EEPROM_WriteBytes(TEST_ADDR, (const uint8_t *)test_str, len, 1000);
         // res = EEPROM_EraseAll(1000);
         if (res != EEPROM_OK)
@@ -175,7 +171,7 @@ static void vEEPROM_TestTask(void *pvParameters)
             printf("EEPROM write OK\r\n");
         }
 
-        /* --- Đọc dữ liệu --- */
+        /* --- Read data --- */
         memset(read_buf, 0, sizeof(read_buf));
         res = EEPROM_ReadBytes(TEST_ADDR, (uint8_t *)read_buf, len, 1000);
         if (res != EEPROM_OK)
@@ -187,7 +183,6 @@ static void vEEPROM_TestTask(void *pvParameters)
             printf("EEPROM read OK: %s\r\n", read_buf);
         }
 
-        /* Test loop mỗi 2s */
         vTaskDelay(pdMS_TO_TICKS(2000));
     }
 }
@@ -202,13 +197,13 @@ int main(void)
     // Init Modbus with static semaphore
     Modbus_Init(MODBUS_SENSOR, &modbus_sensor);
 
-    /* Init EEPROM driver (tạo mutex bên trong) */
+    /* Init EEPROM driver */
     EEPROM_Init();
 
     // Create task
     // xTaskCreate(vTaskClockDisplay, "Display", 256, NULL, 3, NULL);
     xTaskCreate(vTaskTempDisplay, "Display", 256, NULL, 1, NULL);
-    xTaskCreate(vTaskModbusMaster, "Mobus", 512, NULL, 1, NULL);
+    xTaskCreate(vTaskModbusMaster, "Mobus", 512, NULL, 2, NULL);
     xTaskCreate(vEEPROM_TestTask, "EEPROM_Test", 512, NULL, 1, NULL);
     vTaskStartScheduler();
 
@@ -220,4 +215,3 @@ int main(void)
 /**
  End of File
 */
-

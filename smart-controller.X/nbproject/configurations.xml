@@ -4,27 +4,16 @@
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
-      <logicalFolder name="f3" displayName="EEPROM" projectFiles="true">
-        <itemPath>Lib_Dev/EEPROM/eeprom.h</itemPath>
+      <logicalFolder name="f3" displayName="Debug Print" projectFiles="true">
+        <itemPath>../Source/DebugPrint/debug_print.h</itemPath>
       </logicalFolder>
       <logicalFolder name="f2" displayName="freeRTOS" projectFiles="true">
-        <itemPath>FreeRTOS/include/croutine.h</itemPath>
-        <itemPath>FreeRTOS/include/queue.h</itemPath>
-        <itemPath>FreeRTOS/include/semphr.h</itemPath>
-        <itemPath>FreeRTOS/include/task.h</itemPath>
-        <itemPath>FreeRTOS/include/timers.h</itemPath>
-        <itemPath>FreeRTOSConfig.h</itemPath>
-      </logicalFolder>
-      <logicalFolder name="f1" displayName="Lib Dev" projectFiles="true">
-        <logicalFolder name="f2" displayName="debug_print" projectFiles="true">
-          <itemPath>Lib_Dev/debug_print/debug_print.h</itemPath>
-        </logicalFolder>
-        <logicalFolder name="f1" displayName="led_7seg" projectFiles="true">
-          <itemPath>Lib_Dev/led_7seg/led_7seg.h</itemPath>
-        </logicalFolder>
-        <logicalFolder name="f3" displayName="modbus_RTU" projectFiles="true">
-          <itemPath>Lib_Dev/modbus_RTU/modbus_rtu.h</itemPath>
-        </logicalFolder>
+        <itemPath>../Source/FreeRTOS/include/croutine.h</itemPath>
+        <itemPath>../Source/FreeRTOS/include/queue.h</itemPath>
+        <itemPath>../Source/FreeRTOS/include/semphr.h</itemPath>
+        <itemPath>../Source/FreeRTOS/include/task.h</itemPath>
+        <itemPath>../Source/FreeRTOS/include/timers.h</itemPath>
+        <itemPath>../Source/FreeRTOS/FreeRTOSConfig.h</itemPath>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
                      displayName="MCC Generated Files"
@@ -43,6 +32,18 @@
         <itemPath>mcc_generated_files/uart1.h</itemPath>
         <itemPath>mcc_generated_files/i2c1.h</itemPath>
       </logicalFolder>
+      <logicalFolder name="f1" displayName="Middleware" projectFiles="true">
+        <logicalFolder name="f2" displayName="EEPROM" projectFiles="true">
+          <itemPath>../Source/MiddleWare/EEPROM/eeprom.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f1" displayName="Modbus RTU" projectFiles="true">
+          <itemPath>../Source/MiddleWare/modbus_RTU/modbus_rtu.h</itemPath>
+          <itemPath>../Source/MiddleWare/modbus_RTU/modbus_defs.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f3" displayName="Segment Led" projectFiles="true">
+          <itemPath>../Source/MiddleWare/Segment_Led/segment_led.h</itemPath>
+        </logicalFolder>
+      </logicalFolder>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -57,27 +58,16 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <logicalFolder name="f2" displayName="freeRTOS Source" projectFiles="true">
-        <itemPath>FreeRTOS/croutine.c</itemPath>
-        <itemPath>FreeRTOS/list.c</itemPath>
-        <itemPath>FreeRTOS/queue.c</itemPath>
-        <itemPath>FreeRTOS/tasks.c</itemPath>
-        <itemPath>FreeRTOS/timers.c</itemPath>
-        <itemPath>FreeRTOS/portable/MemMang/heap_1.c</itemPath>
-        <itemPath>FreeRTOS/portable/MPLAB/port.c</itemPath>
-        <itemPath>FreeRTOS/portable/MPLAB/portasm_dsPIC.S</itemPath>
-        <itemPath>freertos_hooks.c</itemPath>
-      </logicalFolder>
-      <logicalFolder name="f1" displayName="Lib Dev" projectFiles="true">
-        <logicalFolder name="f3" displayName="EEPROM" projectFiles="true">
-          <itemPath>Lib_Dev/EEPROM/eeprom.c</itemPath>
-        </logicalFolder>
-        <logicalFolder name="f1" displayName="led_7seg" projectFiles="true">
-          <itemPath>Lib_Dev/led_7seg/led_7seg.c</itemPath>
-        </logicalFolder>
-        <logicalFolder name="f2" displayName="mobus_RTU" projectFiles="true">
-          <itemPath>Lib_Dev/modbus_RTU/modbus_rtu.c</itemPath>
-        </logicalFolder>
+      <logicalFolder name="f2" displayName="freeRTOS" projectFiles="true">
+        <itemPath>../Source/FreeRTOS/croutine.c</itemPath>
+        <itemPath>../Source/FreeRTOS/freertos_hooks.c</itemPath>
+        <itemPath>../Source/FreeRTOS/list.c</itemPath>
+        <itemPath>../Source/FreeRTOS/queue.c</itemPath>
+        <itemPath>../Source/FreeRTOS/tasks.c</itemPath>
+        <itemPath>../Source/FreeRTOS/timers.c</itemPath>
+        <itemPath>../Source/FreeRTOS/portable/MPLAB/port.c</itemPath>
+        <itemPath>../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S</itemPath>
+        <itemPath>../Source/FreeRTOS/portable/MemMang/heap_1.c</itemPath>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
                      displayName="MCC Generated Files"
@@ -94,11 +84,27 @@
         <itemPath>mcc_generated_files/uart1.c</itemPath>
         <itemPath>mcc_generated_files/i2c1.c</itemPath>
       </logicalFolder>
+      <logicalFolder name="f1" displayName="Middleware" projectFiles="true">
+        <logicalFolder name="f3" displayName="EEPROM" projectFiles="true">
+          <itemPath>../Source/MiddleWare/EEPROM/eeprom.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f2" displayName="Modbus RTU" projectFiles="true">
+          <itemPath>../Source/MiddleWare/modbus_RTU/modbus_rtu.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f1" displayName="Segment Led" projectFiles="true">
+          <itemPath>../Source/MiddleWare/Segment_Led/segment_led.c</itemPath>
+        </logicalFolder>
+      </logicalFolder>
       <itemPath>main.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
     <Elem>.</Elem>
+    <Elem>../Source/FreeRTOS</Elem>
+    <Elem>../Source/MiddleWare/EEPROM</Elem>
+    <Elem>../Source/MiddleWare/modbus_RTU</Elem>
+    <Elem>../Source/MiddleWare/Segment_Led</Elem>
+    <Elem>../Source/DebugPrint</Elem>
   </sourceRootList>
   <projectmakefile>Makefile</projectmakefile>
   <confs>
@@ -161,7 +167,7 @@
         <property key="enable-unroll-loops" value="false"/>
         <property key="expand-pragma-config" value="false"/>
         <property key="extra-include-directories"
-                  value="freeRTOS\include;freeRTOS\portable\MPLAB\PIC24_dsPIC;freeRTOS\portable\Common;freeRTOS\portable\MemMang;freeRTOS\portable\MPLAB;.;freeRTOS\portable\MPLAB\PIC24_dsPIC;Lib_Dev\led_7seg;Lib_Dev\debug_print;mcc_generated_files;Lib_Dev\modbus_RTU;Lib_Dev\EEPROM"/>
+                  value=".;mcc_generated_files;..\Source;..\Source\FreeRTOS;..\Source\FreeRTOS\include;..\Source\FreeRTOS\portable\MemMang;..\Source\FreeRTOS\portable\MPLAB;..\Source\MiddleWare\EEPROM;..\Source\MiddleWare\modbus_RTU;..\Source\MiddleWare\Segment_Led;..\Source\DebugPrint"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="false"/>
         <property key="oXC16gcc-align-arr" value="false"/>

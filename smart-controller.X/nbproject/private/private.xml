@@ -14,7 +14,7 @@
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/tasks.c</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/portable/MPLAB/portasm_dsPIC.S</file>
             <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/FreeRTOS/queue.c</file>
-            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/led_7seg/led_7seg.c</file>
+            <file>file:/E:/Work/X-JOB/Smart-Controller/smart-controller.X/Lib_Dev/segment_led/segment_led.c</file>
         </group>
     </open-files>
 </project-private>
