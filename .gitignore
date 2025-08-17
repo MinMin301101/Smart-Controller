@@ -26,3 +26,4 @@ nbproject/private/
 *.elf
 *.cof
 *.map
+smart-controller.X/queuelogs/debugtool.txt

@@ -51,17 +51,17 @@ OBJECTDIR=build/${CND_CONF}/${IMAGE_TYPE}
 DISTDIR=dist/${CND_CONF}/${IMAGE_TYPE}
 
 # Source Files Quoted if spaced
-SOURCEFILES_QUOTED_IF_SPACED=mcc_generated_files/clock.c mcc_generated_files/interrupt_manager.c mcc_generated_files/where_was_i.s mcc_generated_files/system.c mcc_generated_files/traps.c mcc_generated_files/mcc.c mcc_generated_files/reset.c mcc_generated_files/pin_manager.c mcc_generated_files/uart2.c mcc_generated_files/uart1.c mcc_generated_files/i2c1.c main.c ../Source/FreeRTOS/croutine.c ../Source/FreeRTOS/freertos_hooks.c ../Source/FreeRTOS/list.c ../Source/FreeRTOS/queue.c ../Source/FreeRTOS/tasks.c ../Source/FreeRTOS/timers.c ../Source/FreeRTOS/portable/MPLAB/port.c ../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S ../Source/FreeRTOS/portable/MemMang/heap_1.c ../Source/MiddleWare/EEPROM/eeprom.c ../Source/MiddleWare/modbus_RTU/modbus_rtu.c ../Source/MiddleWare/Segment_Led/segment_led.c
+SOURCEFILES_QUOTED_IF_SPACED=../Source/FreeRTOS/croutine.c ../Source/FreeRTOS/freertos_hooks.c ../Source/FreeRTOS/list.c ../Source/FreeRTOS/queue.c ../Source/FreeRTOS/tasks.c ../Source/FreeRTOS/timers.c ../Source/FreeRTOS/portable/MPLAB/port.c ../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S ../Source/FreeRTOS/portable/MemMang/heap_1.c mcc_generated_files/clock.c mcc_generated_files/interrupt_manager.c mcc_generated_files/where_was_i.s mcc_generated_files/system.c mcc_generated_files/traps.c mcc_generated_files/mcc.c mcc_generated_files/reset.c mcc_generated_files/pin_manager.c mcc_generated_files/uart2.c mcc_generated_files/uart1.c mcc_generated_files/i2c1.c ../Source/MiddleWare/EEPROM/eeprom.c ../Source/MiddleWare/modbus_RTU/modbus_rtu.c ../Source/MiddleWare/Segment_Led/segment_led.c main.c
 
 # Object Files Quoted if spaced
-OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/mcc_generated_files/clock.o ${OBJECTDIR}/mcc_generated_files/interrupt_manager.o ${OBJECTDIR}/mcc_generated_files/where_was_i.o ${OBJECTDIR}/mcc_generated_files/system.o ${OBJECTDIR}/mcc_generated_files/traps.o ${OBJECTDIR}/mcc_generated_files/mcc.o ${OBJECTDIR}/mcc_generated_files/reset.o ${OBJECTDIR}/mcc_generated_files/pin_manager.o ${OBJECTDIR}/mcc_generated_files/uart2.o ${OBJECTDIR}/mcc_generated_files/uart1.o ${OBJECTDIR}/mcc_generated_files/i2c1.o ${OBJECTDIR}/main.o ${OBJECTDIR}/_ext/1863134921/croutine.o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o ${OBJECTDIR}/_ext/1863134921/list.o ${OBJECTDIR}/_ext/1863134921/queue.o ${OBJECTDIR}/_ext/1863134921/tasks.o ${OBJECTDIR}/_ext/1863134921/timers.o ${OBJECTDIR}/_ext/1315575026/port.o ${OBJECTDIR}/_ext/1315575026/portasm_dsPIC.o ${OBJECTDIR}/_ext/915135802/heap_1.o ${OBJECTDIR}/_ext/859541640/eeprom.o ${OBJECTDIR}/_ext/458956362/modbus_rtu.o ${OBJECTDIR}/_ext/2085872057/segment_led.o
-POSSIBLE_DEPFILES=${OBJECTDIR}/mcc_generated_files/clock.o.d ${OBJECTDIR}/mcc_generated_files/interrupt_manager.o.d ${OBJECTDIR}/mcc_generated_files/where_was_i.o.d ${OBJECTDIR}/mcc_generated_files/system.o.d ${OBJECTDIR}/mcc_generated_files/traps.o.d ${OBJECTDIR}/mcc_generated_files/mcc.o.d ${OBJECTDIR}/mcc_generated_files/reset.o.d ${OBJECTDIR}/mcc_generated_files/pin_manager.o.d ${OBJECTDIR}/mcc_generated_files/uart2.o.d ${OBJECTDIR}/mcc_generated_files/uart1.o.d ${OBJECTDIR}/mcc_generated_files/i2c1.o.d ${OBJECTDIR}/main.o.d ${OBJECTDIR}/_ext/1863134921/croutine.o.d ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d ${OBJECTDIR}/_ext/1863134921/list.o.d ${OBJECTDIR}/_ext/1863134921/queue.o.d ${OBJECTDIR}/_ext/1863134921/tasks.o.d ${OBJECTDIR}/_ext/1863134921/timers.o.d ${OBJECTDIR}/_ext/1315575026/port.o.d ${OBJECTDIR}/_ext/1315575026/portasm_dsPIC.o.d ${OBJECTDIR}/_ext/915135802/heap_1.o.d ${OBJECTDIR}/_ext/859541640/eeprom.o.d ${OBJECTDIR}/_ext/458956362/modbus_rtu.o.d ${OBJECTDIR}/_ext/2085872057/segment_led.o.d
+OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/_ext/1863134921/croutine.o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o ${OBJECTDIR}/_ext/1863134921/list.o ${OBJECTDIR}/_ext/1863134921/queue.o ${OBJECTDIR}/_ext/1863134921/tasks.o ${OBJECTDIR}/_ext/1863134921/timers.o ${OBJECTDIR}/_ext/1315575026/port.o ${OBJECTDIR}/_ext/1315575026/portasm_dsPIC.o ${OBJECTDIR}/_ext/915135802/heap_1.o ${OBJECTDIR}/mcc_generated_files/clock.o ${OBJECTDIR}/mcc_generated_files/interrupt_manager.o ${OBJECTDIR}/mcc_generated_files/where_was_i.o ${OBJECTDIR}/mcc_generated_files/system.o ${OBJECTDIR}/mcc_generated_files/traps.o ${OBJECTDIR}/mcc_generated_files/mcc.o ${OBJECTDIR}/mcc_generated_files/reset.o ${OBJECTDIR}/mcc_generated_files/pin_manager.o ${OBJECTDIR}/mcc_generated_files/uart2.o ${OBJECTDIR}/mcc_generated_files/uart1.o ${OBJECTDIR}/mcc_generated_files/i2c1.o ${OBJECTDIR}/_ext/859541640/eeprom.o ${OBJECTDIR}/_ext/458956362/modbus_rtu.o ${OBJECTDIR}/_ext/2085872057/segment_led.o ${OBJECTDIR}/main.o
+POSSIBLE_DEPFILES=${OBJECTDIR}/_ext/1863134921/croutine.o.d ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d ${OBJECTDIR}/_ext/1863134921/list.o.d ${OBJECTDIR}/_ext/1863134921/queue.o.d ${OBJECTDIR}/_ext/1863134921/tasks.o.d ${OBJECTDIR}/_ext/1863134921/timers.o.d ${OBJECTDIR}/_ext/1315575026/port.o.d ${OBJECTDIR}/_ext/1315575026/portasm_dsPIC.o.d ${OBJECTDIR}/_ext/915135802/heap_1.o.d ${OBJECTDIR}/mcc_generated_files/clock.o.d ${OBJECTDIR}/mcc_generated_files/interrupt_manager.o.d ${OBJECTDIR}/mcc_generated_files/where_was_i.o.d ${OBJECTDIR}/mcc_generated_files/system.o.d ${OBJECTDIR}/mcc_generated_files/traps.o.d ${OBJECTDIR}/mcc_generated_files/mcc.o.d ${OBJECTDIR}/mcc_generated_files/reset.o.d ${OBJECTDIR}/mcc_generated_files/pin_manager.o.d ${OBJECTDIR}/mcc_generated_files/uart2.o.d ${OBJECTDIR}/mcc_generated_files/uart1.o.d ${OBJECTDIR}/mcc_generated_files/i2c1.o.d ${OBJECTDIR}/_ext/859541640/eeprom.o.d ${OBJECTDIR}/_ext/458956362/modbus_rtu.o.d ${OBJECTDIR}/_ext/2085872057/segment_led.o.d ${OBJECTDIR}/main.o.d
 
 # Object Files
-OBJECTFILES=${OBJECTDIR}/mcc_generated_files/clock.o ${OBJECTDIR}/mcc_generated_files/interrupt_manager.o ${OBJECTDIR}/mcc_generated_files/where_was_i.o ${OBJECTDIR}/mcc_generated_files/system.o ${OBJECTDIR}/mcc_generated_files/traps.o ${OBJECTDIR}/mcc_generated_files/mcc.o ${OBJECTDIR}/mcc_generated_files/reset.o ${OBJECTDIR}/mcc_generated_files/pin_manager.o ${OBJECTDIR}/mcc_generated_files/uart2.o ${OBJECTDIR}/mcc_generated_files/uart1.o ${OBJECTDIR}/mcc_generated_files/i2c1.o ${OBJECTDIR}/main.o ${OBJECTDIR}/_ext/1863134921/croutine.o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o ${OBJECTDIR}/_ext/1863134921/list.o ${OBJECTDIR}/_ext/1863134921/queue.o ${OBJECTDIR}/_ext/1863134921/tasks.o ${OBJECTDIR}/_ext/1863134921/timers.o ${OBJECTDIR}/_ext/1315575026/port.o ${OBJECTDIR}/_ext/1315575026/portasm_dsPIC.o ${OBJECTDIR}/_ext/915135802/heap_1.o ${OBJECTDIR}/_ext/859541640/eeprom.o ${OBJECTDIR}/_ext/458956362/modbus_rtu.o ${OBJECTDIR}/_ext/2085872057/segment_led.o
+OBJECTFILES=${OBJECTDIR}/_ext/1863134921/croutine.o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o ${OBJECTDIR}/_ext/1863134921/list.o ${OBJECTDIR}/_ext/1863134921/queue.o ${OBJECTDIR}/_ext/1863134921/tasks.o ${OBJECTDIR}/_ext/1863134921/timers.o ${OBJECTDIR}/_ext/1315575026/port.o ${OBJECTDIR}/_ext/1315575026/portasm_dsPIC.o ${OBJECTDIR}/_ext/915135802/heap_1.o ${OBJECTDIR}/mcc_generated_files/clock.o ${OBJECTDIR}/mcc_generated_files/interrupt_manager.o ${OBJECTDIR}/mcc_generated_files/where_was_i.o ${OBJECTDIR}/mcc_generated_files/system.o ${OBJECTDIR}/mcc_generated_files/traps.o ${OBJECTDIR}/mcc_generated_files/mcc.o ${OBJECTDIR}/mcc_generated_files/reset.o ${OBJECTDIR}/mcc_generated_files/pin_manager.o ${OBJECTDIR}/mcc_generated_files/uart2.o ${OBJECTDIR}/mcc_generated_files/uart1.o ${OBJECTDIR}/mcc_generated_files/i2c1.o ${OBJECTDIR}/_ext/859541640/eeprom.o ${OBJECTDIR}/_ext/458956362/modbus_rtu.o ${OBJECTDIR}/_ext/2085872057/segment_led.o ${OBJECTDIR}/main.o
 
 # Source Files
-SOURCEFILES=mcc_generated_files/clock.c mcc_generated_files/interrupt_manager.c mcc_generated_files/where_was_i.s mcc_generated_files/system.c mcc_generated_files/traps.c mcc_generated_files/mcc.c mcc_generated_files/reset.c mcc_generated_files/pin_manager.c mcc_generated_files/uart2.c mcc_generated_files/uart1.c mcc_generated_files/i2c1.c main.c ../Source/FreeRTOS/croutine.c ../Source/FreeRTOS/freertos_hooks.c ../Source/FreeRTOS/list.c ../Source/FreeRTOS/queue.c ../Source/FreeRTOS/tasks.c ../Source/FreeRTOS/timers.c ../Source/FreeRTOS/portable/MPLAB/port.c ../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S ../Source/FreeRTOS/portable/MemMang/heap_1.c ../Source/MiddleWare/EEPROM/eeprom.c ../Source/MiddleWare/modbus_RTU/modbus_rtu.c ../Source/MiddleWare/Segment_Led/segment_led.c
+SOURCEFILES=../Source/FreeRTOS/croutine.c ../Source/FreeRTOS/freertos_hooks.c ../Source/FreeRTOS/list.c ../Source/FreeRTOS/queue.c ../Source/FreeRTOS/tasks.c ../Source/FreeRTOS/timers.c ../Source/FreeRTOS/portable/MPLAB/port.c ../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S ../Source/FreeRTOS/portable/MemMang/heap_1.c mcc_generated_files/clock.c mcc_generated_files/interrupt_manager.c mcc_generated_files/where_was_i.s mcc_generated_files/system.c mcc_generated_files/traps.c mcc_generated_files/mcc.c mcc_generated_files/reset.c mcc_generated_files/pin_manager.c mcc_generated_files/uart2.c mcc_generated_files/uart1.c mcc_generated_files/i2c1.c ../Source/MiddleWare/EEPROM/eeprom.c ../Source/MiddleWare/modbus_RTU/modbus_rtu.c ../Source/MiddleWare/Segment_Led/segment_led.c main.c
 
 
 
@@ -89,6 +89,54 @@ MP_LINKER_FILE_OPTION=,--script=p33EP64MC506.gld
 # ------------------------------------------------------------------------------------
 # Rules for buildStep: compile
 ifeq ($(TYPE_IMAGE), DEBUG_RUN)
+${OBJECTDIR}/_ext/1863134921/croutine.o: ../Source/FreeRTOS/croutine.c  .generated_files/flags/default/1b50b1e965ec2f0aff53e9647e2f62dc6c5ae7bf .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/croutine.c  -o ${OBJECTDIR}/_ext/1863134921/croutine.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/croutine.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/freertos_hooks.o: ../Source/FreeRTOS/freertos_hooks.c  .generated_files/flags/default/129833b026dff154c4fe705bcb5cf16a1dbe779c .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/freertos_hooks.c  -o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/list.o: ../Source/FreeRTOS/list.c  .generated_files/flags/default/c224c7c31479c844fe62c6e5e1e5d2b1f3a58181 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/list.c  -o ${OBJECTDIR}/_ext/1863134921/list.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/list.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/queue.o: ../Source/FreeRTOS/queue.c  .generated_files/flags/default/57c4212622135590f1670a014b1a882ba60632fe .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/queue.c  -o ${OBJECTDIR}/_ext/1863134921/queue.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/queue.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/tasks.o: ../Source/FreeRTOS/tasks.c  .generated_files/flags/default/76e423ad2aca1ffd1c0ed8b08058d35c7fb02628 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/tasks.c  -o ${OBJECTDIR}/_ext/1863134921/tasks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/tasks.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/timers.o: ../Source/FreeRTOS/timers.c  .generated_files/flags/default/bc9b365920e7381af3dfd98f838c2c44daa85b9c .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/timers.c  -o ${OBJECTDIR}/_ext/1863134921/timers.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/timers.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1315575026/port.o: ../Source/FreeRTOS/portable/MPLAB/port.c  .generated_files/flags/default/5f5346a0540efbc0fff10f35c3f03ca313a512bb .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1315575026" 
+	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MPLAB/port.c  -o ${OBJECTDIR}/_ext/1315575026/port.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1315575026/port.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/915135802/heap_1.o: ../Source/FreeRTOS/portable/MemMang/heap_1.c  .generated_files/flags/default/9d3b8072b2cf3cb41e811aa8676ad1595f63804 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/915135802" 
+	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o.d 
+	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MemMang/heap_1.c  -o ${OBJECTDIR}/_ext/915135802/heap_1.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/915135802/heap_1.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
 ${OBJECTDIR}/mcc_generated_files/clock.o: mcc_generated_files/clock.c  .generated_files/flags/default/ce1c99a400c04176cbff1f221eeeb1398f1de331 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/mcc_generated_files" 
 	@${RM} ${OBJECTDIR}/mcc_generated_files/clock.o.d 
@@ -149,60 +197,6 @@ ${OBJECTDIR}/mcc_generated_files/i2c1.o: mcc_generated_files/i2c1.c  .generated_
 	@${RM} ${OBJECTDIR}/mcc_generated_files/i2c1.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  mcc_generated_files/i2c1.c  -o ${OBJECTDIR}/mcc_generated_files/i2c1.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/mcc_generated_files/i2c1.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/main.o: main.c  .generated_files/flags/default/70ec17413c488b3c377feec2246fd3d691ea62e .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}" 
-	@${RM} ${OBJECTDIR}/main.o.d 
-	@${RM} ${OBJECTDIR}/main.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  main.c  -o ${OBJECTDIR}/main.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/main.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/croutine.o: ../Source/FreeRTOS/croutine.c  .generated_files/flags/default/1b50b1e965ec2f0aff53e9647e2f62dc6c5ae7bf .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/croutine.c  -o ${OBJECTDIR}/_ext/1863134921/croutine.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/croutine.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/freertos_hooks.o: ../Source/FreeRTOS/freertos_hooks.c  .generated_files/flags/default/129833b026dff154c4fe705bcb5cf16a1dbe779c .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/freertos_hooks.c  -o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/list.o: ../Source/FreeRTOS/list.c  .generated_files/flags/default/c224c7c31479c844fe62c6e5e1e5d2b1f3a58181 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/list.c  -o ${OBJECTDIR}/_ext/1863134921/list.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/list.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/queue.o: ../Source/FreeRTOS/queue.c  .generated_files/flags/default/57c4212622135590f1670a014b1a882ba60632fe .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/queue.c  -o ${OBJECTDIR}/_ext/1863134921/queue.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/queue.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/tasks.o: ../Source/FreeRTOS/tasks.c  .generated_files/flags/default/76e423ad2aca1ffd1c0ed8b08058d35c7fb02628 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/tasks.c  -o ${OBJECTDIR}/_ext/1863134921/tasks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/tasks.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/timers.o: ../Source/FreeRTOS/timers.c  .generated_files/flags/default/bc9b365920e7381af3dfd98f838c2c44daa85b9c .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/timers.c  -o ${OBJECTDIR}/_ext/1863134921/timers.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/timers.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1315575026/port.o: ../Source/FreeRTOS/portable/MPLAB/port.c  .generated_files/flags/default/5f5346a0540efbc0fff10f35c3f03ca313a512bb .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1315575026" 
-	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MPLAB/port.c  -o ${OBJECTDIR}/_ext/1315575026/port.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1315575026/port.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/915135802/heap_1.o: ../Source/FreeRTOS/portable/MemMang/heap_1.c  .generated_files/flags/default/9d3b8072b2cf3cb41e811aa8676ad1595f63804 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/915135802" 
-	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o.d 
-	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MemMang/heap_1.c  -o ${OBJECTDIR}/_ext/915135802/heap_1.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/915135802/heap_1.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
 ${OBJECTDIR}/_ext/859541640/eeprom.o: ../Source/MiddleWare/EEPROM/eeprom.c  .generated_files/flags/default/a716d5479470edf98992efa7b8276d93838b0f52 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/859541640" 
 	@${RM} ${OBJECTDIR}/_ext/859541640/eeprom.o.d 
@@ -221,7 +215,61 @@ ${OBJECTDIR}/_ext/2085872057/segment_led.o: ../Source/MiddleWare/Segment_Led/seg
 	@${RM} ${OBJECTDIR}/_ext/2085872057/segment_led.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/MiddleWare/Segment_Led/segment_led.c  -o ${OBJECTDIR}/_ext/2085872057/segment_led.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2085872057/segment_led.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
+${OBJECTDIR}/main.o: main.c  .generated_files/flags/default/70ec17413c488b3c377feec2246fd3d691ea62e .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}" 
+	@${RM} ${OBJECTDIR}/main.o.d 
+	@${RM} ${OBJECTDIR}/main.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  main.c  -o ${OBJECTDIR}/main.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/main.o.d"      -g -D__DEBUG   -mno-eds-warn  -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
 else
+${OBJECTDIR}/_ext/1863134921/croutine.o: ../Source/FreeRTOS/croutine.c  .generated_files/flags/default/3be83d5e1d4753e60d61693fbad848a02ced2db5 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/croutine.c  -o ${OBJECTDIR}/_ext/1863134921/croutine.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/croutine.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/freertos_hooks.o: ../Source/FreeRTOS/freertos_hooks.c  .generated_files/flags/default/aecc913612ff111ba81fa6f0017d75b09380c578 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/freertos_hooks.c  -o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/list.o: ../Source/FreeRTOS/list.c  .generated_files/flags/default/a714b51df63f24319bfdd07d94a4661d737f6b1 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/list.c  -o ${OBJECTDIR}/_ext/1863134921/list.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/list.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/queue.o: ../Source/FreeRTOS/queue.c  .generated_files/flags/default/b424a876f6593f96e7e650537ef1361517303220 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/queue.c  -o ${OBJECTDIR}/_ext/1863134921/queue.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/queue.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/tasks.o: ../Source/FreeRTOS/tasks.c  .generated_files/flags/default/e5cd7e0acb5779247cd2f5b7ac1dbb04386ceb29 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/tasks.c  -o ${OBJECTDIR}/_ext/1863134921/tasks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/tasks.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1863134921/timers.o: ../Source/FreeRTOS/timers.c  .generated_files/flags/default/7db15708baef6042df8c9b1d0821a940a88a2533 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/timers.c  -o ${OBJECTDIR}/_ext/1863134921/timers.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/timers.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/1315575026/port.o: ../Source/FreeRTOS/portable/MPLAB/port.c  .generated_files/flags/default/8e163d74761bebf9a7a163a00e7a8939b3560de4 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/1315575026" 
+	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o.d 
+	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MPLAB/port.c  -o ${OBJECTDIR}/_ext/1315575026/port.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1315575026/port.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/_ext/915135802/heap_1.o: ../Source/FreeRTOS/portable/MemMang/heap_1.c  .generated_files/flags/default/890fe3ed3dbaa9f876a623826fb9e9018c3101bf .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/_ext/915135802" 
+	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o.d 
+	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MemMang/heap_1.c  -o ${OBJECTDIR}/_ext/915135802/heap_1.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/915135802/heap_1.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
 ${OBJECTDIR}/mcc_generated_files/clock.o: mcc_generated_files/clock.c  .generated_files/flags/default/1d2ed2e6f64391f71c14b159d11a6b7a24581774 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/mcc_generated_files" 
 	@${RM} ${OBJECTDIR}/mcc_generated_files/clock.o.d 
@@ -282,60 +330,6 @@ ${OBJECTDIR}/mcc_generated_files/i2c1.o: mcc_generated_files/i2c1.c  .generated_
 	@${RM} ${OBJECTDIR}/mcc_generated_files/i2c1.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  mcc_generated_files/i2c1.c  -o ${OBJECTDIR}/mcc_generated_files/i2c1.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/mcc_generated_files/i2c1.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/main.o: main.c  .generated_files/flags/default/52e66e2d845cc0c7a503e764b715956640453802 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}" 
-	@${RM} ${OBJECTDIR}/main.o.d 
-	@${RM} ${OBJECTDIR}/main.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  main.c  -o ${OBJECTDIR}/main.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/main.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/croutine.o: ../Source/FreeRTOS/croutine.c  .generated_files/flags/default/3be83d5e1d4753e60d61693fbad848a02ced2db5 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/croutine.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/croutine.c  -o ${OBJECTDIR}/_ext/1863134921/croutine.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/croutine.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/freertos_hooks.o: ../Source/FreeRTOS/freertos_hooks.c  .generated_files/flags/default/aecc913612ff111ba81fa6f0017d75b09380c578 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/freertos_hooks.c  -o ${OBJECTDIR}/_ext/1863134921/freertos_hooks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/freertos_hooks.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/list.o: ../Source/FreeRTOS/list.c  .generated_files/flags/default/a714b51df63f24319bfdd07d94a4661d737f6b1 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/list.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/list.c  -o ${OBJECTDIR}/_ext/1863134921/list.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/list.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/queue.o: ../Source/FreeRTOS/queue.c  .generated_files/flags/default/b424a876f6593f96e7e650537ef1361517303220 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/queue.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/queue.c  -o ${OBJECTDIR}/_ext/1863134921/queue.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/queue.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/tasks.o: ../Source/FreeRTOS/tasks.c  .generated_files/flags/default/e5cd7e0acb5779247cd2f5b7ac1dbb04386ceb29 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/tasks.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/tasks.c  -o ${OBJECTDIR}/_ext/1863134921/tasks.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/tasks.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1863134921/timers.o: ../Source/FreeRTOS/timers.c  .generated_files/flags/default/7db15708baef6042df8c9b1d0821a940a88a2533 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1863134921" 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1863134921/timers.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/timers.c  -o ${OBJECTDIR}/_ext/1863134921/timers.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1863134921/timers.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/1315575026/port.o: ../Source/FreeRTOS/portable/MPLAB/port.c  .generated_files/flags/default/8e163d74761bebf9a7a163a00e7a8939b3560de4 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/1315575026" 
-	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o.d 
-	@${RM} ${OBJECTDIR}/_ext/1315575026/port.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MPLAB/port.c  -o ${OBJECTDIR}/_ext/1315575026/port.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/1315575026/port.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
-${OBJECTDIR}/_ext/915135802/heap_1.o: ../Source/FreeRTOS/portable/MemMang/heap_1.c  .generated_files/flags/default/890fe3ed3dbaa9f876a623826fb9e9018c3101bf .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
-	@${MKDIR} "${OBJECTDIR}/_ext/915135802" 
-	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o.d 
-	@${RM} ${OBJECTDIR}/_ext/915135802/heap_1.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/FreeRTOS/portable/MemMang/heap_1.c  -o ${OBJECTDIR}/_ext/915135802/heap_1.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/915135802/heap_1.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
-	
 ${OBJECTDIR}/_ext/859541640/eeprom.o: ../Source/MiddleWare/EEPROM/eeprom.c  .generated_files/flags/default/aa97b73c109b7975708689a8913cdcf20ba4d7ee .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/_ext/859541640" 
 	@${RM} ${OBJECTDIR}/_ext/859541640/eeprom.o.d 
@@ -353,6 +347,12 @@ ${OBJECTDIR}/_ext/2085872057/segment_led.o: ../Source/MiddleWare/Segment_Led/seg
 	@${RM} ${OBJECTDIR}/_ext/2085872057/segment_led.o.d 
 	@${RM} ${OBJECTDIR}/_ext/2085872057/segment_led.o 
 	${MP_CC} $(MP_EXTRA_CC_PRE)  ../Source/MiddleWare/Segment_Led/segment_led.c  -o ${OBJECTDIR}/_ext/2085872057/segment_led.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/_ext/2085872057/segment_led.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	
+${OBJECTDIR}/main.o: main.c  .generated_files/flags/default/52e66e2d845cc0c7a503e764b715956640453802 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}" 
+	@${RM} ${OBJECTDIR}/main.o.d 
+	@${RM} ${OBJECTDIR}/main.o 
+	${MP_CC} $(MP_EXTRA_CC_PRE)  main.c  -o ${OBJECTDIR}/main.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/main.o.d"      -mno-eds-warn  -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"." -I"mcc_generated_files" -I"../Source" -I"../Source/FreeRTOS" -I"../Source/FreeRTOS/include" -I"../Source/FreeRTOS/portable/MemMang" -I"../Source/FreeRTOS/portable/MPLAB" -I"../Source/MiddleWare/EEPROM" -I"../Source/MiddleWare/modbus_RTU" -I"../Source/MiddleWare/Segment_Led" -I"../Source/DebugPrint" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
 endif
 

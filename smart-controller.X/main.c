@@ -101,7 +101,7 @@ void vTaskTempDisplay(void *pvParameters) {
 
     for (;;) {
         row_2[0] = temp / 1000;
-        row_2[1] = temp / 100;
+        row_2[1] = (temp % 1000) / 100 ;
         row_2[2] = (temp % 100) / 10;
         row_2[3] = (temp % 100) % 10;
         segment_led_digit(row_1[col], row_2[col], col);
@@ -110,21 +110,46 @@ void vTaskTempDisplay(void *pvParameters) {
     }
 }
 
-// =======================
-// Modbus context & buffers
-// =======================
-static ModbusRTU modbus_sensor;
 
 // =======================
-// Task: Modbus Master test
+// Task: Modbus Master test function 03
 // =======================
 void vTaskModbus_03(void *pvParameters)
 {
     ModbusStatus_t result;
-    uint16_t data = 0;
+    uint16_t quantity = 1;
+    uint16_t data[1] = {0};
+
     for (;;) {
-        result = Modbus_RTU_Read_HoldingRegisters(1, 0x0000, 1, &data);
-        temp = data;
+        result = Modbus_RTU_Read_HoldingRegisters(1, 0x0004, quantity, data);
+        temp = data[0];
+        for (int i = 0; i < quantity; i++)
+        {
+            printf("\r\ndata[%d] = %d\r\n", i, data[i]);
+        }
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
+// =======================
+// Task: Modbus Master test function 06
+// =======================
+void vTaskModbus_06(void *pvParameters)
+{
+    ModbusStatus_t result;
+    uint16_t val;
+    uint16_t val_array[5] = { 0, 1, 2, 3, 4};
+    uint8_t count = 0;
+
+    for (;;) {
+        if (count == sizeof(val_array)/sizeof(uint16_t))
+        {
+            count = 0;
+        }
+        val = val_array[count++];
+        temp = val;
+        printf("\r\nval = %d\r\n", val);
+        result = Modbus_RTU_Write_Single_Holding_Register(1, 0x0004, val);
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
@@ -181,7 +206,7 @@ int main(void)
     SYSTEM_Initialize();
 
     // Init Modbus with static semaphore
-    Modbus_Init(MODBUS_SENSOR, &modbus_sensor);
+    Modbus_Init();
 
     /* Init EEPROM driver */
     // EEPROM_Init();
@@ -189,7 +214,8 @@ int main(void)
     // Create task
     // xTaskCreate(vTaskClockDisplay, "Display", 256, NULL, 3, NULL);
     xTaskCreate(vTaskTempDisplay, "Display", 256, NULL, 1, NULL);
-    xTaskCreate(vTaskModbus_03, "Mobus", 512, NULL, 2, NULL);
+    xTaskCreate(vTaskModbus_03, "Test_func_03", 512, NULL, 1, NULL);
+    xTaskCreate(vTaskModbus_06, "Test_func_06", 512, NULL, 1, NULL);
     // xTaskCreate(vEEPROM_TestTask, "EEPROM_Test", 512, NULL, 1, NULL);
     vTaskStartScheduler();
 
