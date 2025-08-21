@@ -114,19 +114,30 @@ void vTaskTempDisplay(void *pvParameters) {
 // =======================
 // Task: Modbus Master test function 03
 // =======================
-void vTaskModbus_03(void *pvParameters)
+void vTaskModbus_03_06(void *pvParameters)
 {
     ModbusStatus_t result;
     uint16_t quantity = 1;
-    uint16_t data[1] = {0};
+    uint16_t data;
+    uint16_t val;
+    uint16_t val_array[5] = { 0, 1, 2, 3, 4};
+    uint8_t count = 0;
 
     for (;;) {
-        result = Modbus_RTU_Read_HoldingRegisters(1, 0x0004, quantity, data);
-        temp = data[0];
-        for (int i = 0; i < quantity; i++)
+
+        if (count == sizeof(val_array)/sizeof(uint16_t))
         {
-            printf("\r\ndata[%d] = %d\r\n", i, data[i]);
+            count = 0;
         }
+        val = val_array[count++];
+        temp = val;
+        printf("\r\nWrite = %d\r\n", val);
+        result = Modbus_RTU_write_Single_Holding_Register(1, 0x0004, &val);
+        vTaskDelay(pdMS_TO_TICKS(10));
+
+        result = Modbus_RTU_read_Holding_Registers(1, 0x0004, quantity, &data);
+        temp = data;
+        printf("\r\nRead = %d\r\n", data);
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
@@ -148,8 +159,43 @@ void vTaskModbus_06(void *pvParameters)
         }
         val = val_array[count++];
         temp = val;
-        printf("\r\nval = %d\r\n", val);
-        result = Modbus_RTU_Write_Single_Holding_Register(1, 0x0004, val);
+        printf("\r\nWrite = %d\r\n", val);
+        result = Modbus_RTU_write_Single_Holding_Register(1, 0x0004, &val);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
+// =======================
+// Task: Modbus Master test function 0x10
+// =======================
+void vTaskModbus_0x10(void *pvParameters)
+{
+    ModbusStatus_t result;
+    uint8_t quantity = 2;
+    uint16_t *val;
+    uint16_t val_array[5][5] = { {0 , 0}, {1 , 1}, {2 , 2}, {3 , 3}, {4, 4}};
+    uint16_t data[2];
+    uint8_t count = 0;
+
+    for (;;) {
+        if (count == 5)
+        {
+            count = 0;
+        }
+        val = val_array[count++];
+        for (int i = 0; i < quantity; i++)
+        {
+            printf("\r\nWrite[%d] = %d\t", i, *(val + i));
+        }
+        result = Modbus_RTU_write_Multiple_Holding_Registers(1, 0x0004, quantity, val);
+        vTaskDelay(pdMS_TO_TICKS(10));
+
+        result = Modbus_RTU_read_Holding_Registers(1, 0x0004, quantity, data);
+        temp = data[0];
+        for (int j = 0; j < quantity; j++)
+        {
+            printf("\r\nRead[%d] = %d \t", j, data[j]);
+        }
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
@@ -214,8 +260,9 @@ int main(void)
     // Create task
     // xTaskCreate(vTaskClockDisplay, "Display", 256, NULL, 3, NULL);
     xTaskCreate(vTaskTempDisplay, "Display", 256, NULL, 1, NULL);
-    xTaskCreate(vTaskModbus_03, "Test_func_03", 512, NULL, 1, NULL);
-    xTaskCreate(vTaskModbus_06, "Test_func_06", 512, NULL, 1, NULL);
+    xTaskCreate(vTaskModbus_03_06, "Test_func_03_06", 512, NULL, 1, NULL);
+    // xTaskCreate(vTaskModbus_06, "Test_func_06", 512, NULL, 1, NULL);
+    // xTaskCreate(vTaskModbus_0x10, "Test_func_0x10", 512, NULL, 1, NULL);
     // xTaskCreate(vEEPROM_TestTask, "EEPROM_Test", 512, NULL, 1, NULL);
     vTaskStartScheduler();
 

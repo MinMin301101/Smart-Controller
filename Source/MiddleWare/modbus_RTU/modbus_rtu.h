@@ -120,95 +120,95 @@ void Modbus_RxHandler(ModbusRTU *ctx);
  * @brief Read the status of coils (0x01).
  *
  * @param slaveID   Target slave device address.
- * @param startAddr Starting coil address.
+ * @param address   Starting coil address.
  * @param quantity  Number of coils to read.
  * @param pData     Pointer to buffer for coil status (packed bits).
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Read_Coils(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint8_t *pData);
+ModbusStatus_t Modbus_RTU_read_Coils(uint8_t slaveID, uint16_t address , uint16_t quantity, uint8_t *pData);
 
 /**
  * @brief Read the status of discrete inputs (0x02).
  *
  * @param slaveID   Target slave device address.
- * @param startAddr Starting input address.
+ * @param address   Starting input address.
  * @param quantity  Number of inputs to read.
  * @param pData     Pointer to buffer for input status (packed bits).
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Read_DiscreteInputs(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint8_t *pData);
+ModbusStatus_t Modbus_RTU_read_Discrete_Input(uint8_t slaveID, uint16_t address , uint16_t quantity, uint8_t *pData);
 
 /**
  * @brief Read values from holding registers (0x03).
  *
  * @param slaveID   Target slave device address.
- * @param startAddr Starting register address.
+ * @param address   Starting register address.
  * @param quantity  Number of registers to read.
  * @param pData     Pointer to buffer for register values (16-bit).
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Read_HoldingRegisters(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint16_t *pData);
+ModbusStatus_t Modbus_RTU_read_Holding_Registers(uint8_t slaveID, uint16_t address , uint16_t quantity, uint16_t *pData);
 
 /**
  * @brief Read values from input registers (0x04).
  *
  * @param slaveID   Target slave device address.
- * @param startAddr Starting register address.
+ * @param address   Starting register address.
  * @param quantity  Number of registers to read.
  * @param pData     Pointer to buffer for register values (16-bit).
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Read_InputRegisters(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, uint16_t *pData);
+ModbusStatus_t Modbus_RTU_read_Input_Registers(uint8_t slaveID, uint16_t address , uint16_t quantity, uint16_t *pData);
 
 /**
  * @brief Write a single coil (0x05).
  *
  * @param slaveID   Target slave device address.
  * @param coilAddr  Coil address.
- * @param value     Coil value: 0 = OFF, non-zero = ON.
+ * @param pData     Pointer to Coil data: 0 = OFF, non-zero = ON.
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Write_SingleCoil(uint8_t slaveID, uint16_t coilAddr, uint8_t value);
+ModbusStatus_t Modbus_RTU_write_Single_Coil(uint8_t slaveID, uint16_t coilAddr, uint8_t *pData);
 
 /**
  * @brief Write a single holding register (0x06).
  *
  * @param slaveID   Target slave device address.
  * @param regAddr   Register address.
- * @param value     Register value (16-bit).
+ * @param pData     Pointer to Register data.
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Write_Single_Holding_Register(uint8_t slaveID, uint16_t regAddr, uint16_t value);
+ModbusStatus_t Modbus_RTU_write_Single_Holding_Register(uint8_t slaveID, uint16_t regAddr, uint8_t *pData);
 
 /**
  * @brief Write multiple coils (0x0F).
  *
  * @param slaveID   Target slave device address.
- * @param startAddr Starting coil address.
+ * @param address   Starting coil address.
  * @param quantity  Number of coils to write.
  * @param pData     Pointer to buffer containing coil values (packed bits).
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Write_MultipleCoils(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, const uint8_t *pData);
+ModbusStatus_t Modbus_RTU_write_Multiple_Coils(uint8_t slaveID, uint16_t address , uint16_t quantity, const uint8_t *pData);
 
 /**
  * @brief Write multiple holding registers (0x10).
  *
  * @param slaveID   Target slave device address.
- * @param startAddr Starting register address.
+ * @param address   Starting register address.
  * @param quantity  Number of registers to write.
  * @param pData     Pointer to buffer containing register values (16-bit).
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_Write_MultipleRegisters(uint8_t slaveID, uint16_t startAddr, uint16_t quantity, const uint16_t *pData);
+ModbusStatus_t Modbus_RTU_write_Multiple_Holding_Registers(uint8_t slaveID, uint16_t address , uint16_t quantity, const uint16_t *pData);
 
 #ifdef __cplusplus
 }

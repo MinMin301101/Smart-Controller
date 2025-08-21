@@ -18,7 +18,9 @@ extern "C" {
 /* Includes ----------------------------------------------------------- */
 /* Public defines ----------------------------------------------------- */
 /* Public macros ------------------------------------------------------ */
-#define MODBUS_MAX_FRAME 256
+#define MODBUS_MAX_FRAME    64
+#define TIME_OUT            100
+#define TIME_OUT_MUTEX      200
 
 // =======================
 // Modbus Function Codes
@@ -41,14 +43,11 @@ extern "C" {
 #define MODBUS_POS_BYTE_HI              3   ///< Byte high of data in Read response
 #define MODBUS_POS_BYTE_LO              4   ///< Byte low of data in Read response
 
-#define MODBUS_POS_WRITE_BYTECOUNT      6   ///< Byte count in Write Multiple Registers request
-
 // =======================
 // Minimum lengths to read certain fields
 // =======================
 #define MODBUS_MINLEN_FUNC_CODE         2   ///< Need at least Slave ID + Function Code
 #define MODBUS_MINLEN_BYTE_COUNT        3   ///< Need at least Slave ID + Function Code + Byte Count
-#define MODBUS_MINLEN_WRITE_MULTI       7   ///< Need at least Slave ID + Func + Addr Hi/Lo + Qty Hi/Lo + ByteCount
 
 #define MODBUS_EACH_DATA_LEN            2   ///< Length of each data
 #define MODBUS_CRC_LEN                  2   ///< Length of CRC field (bytes)
@@ -62,41 +61,40 @@ extern "C" {
 #define MODBUS_BYTE_QTY_HI              4   ///< High byte of quantity of registers (for write multiple response)
 #define MODBUS_BYTE_QTY_LO              5   ///< Low byte of quantity of registers (for write multiple response)
 
+// For Read Coils
+#define MODBUS_LEN_READ_BITS(byteCount)     (MODBUS_MINLEN_BYTE_COUNT + (byteCount) + MODBUS_CRC_LEN)
+
+// For Read Holding/Input Registers:
+#define MODBUS_LEN_READ_REGS(byte_count)    (MODBUS_MINLEN_BYTE_COUNT + (byte_count) + MODBUS_CRC_LEN)
+
+// For Write Single Register: Always 8 bytes
+#define MODBUS_LEN_WRITE_SINGLE()           (8)
+
+// For Write Multiple Register: Always 8 bytes
+#define MODBUS_LEN_WRITE_MULTIPLE()         (8)
 
 // Offsets in Modbus RTU Request Frame
 #define MODBUS_REQ_SLAVE_ID      0   ///< Slave address
 #define MODBUS_REQ_FUNCTION      1   ///< Function code
 #define MODBUS_REQ_ADDR_HI       2   ///< Starting address (high byte)
 #define MODBUS_REQ_ADDR_LO       3   ///< Starting address (low byte)
-
 #define MODBUS_REQ_COUNT_HI      4   ///< Quantity of items (high byte)
 #define MODBUS_REQ_COUNT_LO      5   ///< Quantity of items (low byte)
 #define MODBUS_REQ_VALUE_HI      4   ///< Value of items (high byte)
 #define MODBUS_REQ_VALUE_LO      5   ///< Value of items (low byte)
-
 #define MODBUS_REQ_CRC_LO        6   ///< CRC16 (low byte)
 #define MODBUS_REQ_CRC_HI        7   ///< CRC16 (high byte)
-
-#define MODBUS_REQ_FRAME_LEN     8   ///< Total request frame length
+#define MODBUS_REQ_BYTECOUNT     6   ///< Byte count in Write Multiple Registers request
+#define MODBUS_REQ_WRITE_MULTIPLE_VALUE_HI      7   ///< First Value byte high in Write Multiple Registers request
+#define MODBUS_REQ_WRITE_MULTIPLE_VALUE_LO      8   ///< First Value byte low in Write Multiple Registers request
 
 // =======================
-// Frame length calculation macros
+// Total request frame length
 // =======================
-#define MODBUS_LEN_READ_BITS(byteCount)   (MODBUS_MINLEN_BYTE_COUNT + (byteCount) + MODBUS_CRC_LEN)
+#define MODBUS_REQ_FRAME_LEN     8   ///< Total request frame length for function: 0x01, 0x02, 0x03, 0x04, 0x05, 0x06
 
-// For Read Holding/Input Registers:
-#define MODBUS_LEN_READ_REGS(byte_count)   (MODBUS_MINLEN_BYTE_COUNT + (byte_count) + MODBUS_CRC_LEN)
-
-// For Write Single Register: Always 8 bytes
-#define MODBUS_LEN_WRITE_SINGLE()          (8)
-
-// For Write Multiple Register: Always 8 bytes
-#define MODBUS_LEN_WRITE_MULTIPLE_FIXED()  (8)
-
-// For Write Multiple Registers:
-#define MODBUS_LEN_WRITE_MULTIPLE(byte_count)  (MODBUS_MINLEN_WRITE_MULTI + (byte_count) + MODBUS_CRC_LEN)
-
-#define TIME_OUT    200U
+// Total request frame length for function: 0x0F, 0x10.
+#define MODBUS_REQ_WRITE_MULTIPLE_FRAME_LEN(byte_count)  (MODBUS_REQ_WRITE_MULTIPLE_VALUE_HI + (byte_count) + MODBUS_CRC_LEN)
 
 /* Public enumerate/structure ----------------------------------------- */
 /* Public variables --------------------------------------------------- */

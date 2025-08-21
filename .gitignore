@@ -27,3 +27,5 @@ nbproject/private/
 *.cof
 *.map
 smart-controller.X/queuelogs/debugtool.txt
+smart-controller.X/nbproject/private/private.xml
+smart-controller.X/nbproject/Makefile-genesis.properties
