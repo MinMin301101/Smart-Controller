@@ -280,7 +280,7 @@
 #endif
 
 #ifndef configUSE_MUTEXES
-    #define configUSE_MUTEXES    1
+    #define configUSE_MUTEXES    0
 #endif
 
 #ifndef configUSE_TIMERS

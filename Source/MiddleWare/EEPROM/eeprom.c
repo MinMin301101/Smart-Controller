@@ -137,7 +137,7 @@ void EEPROM_Init(void)
  * @param pBuf       Pointer to buffer for storing read data
  * @param len        Number of bytes to read
  * @param timeoutMs  Timeout in milliseconds
- * @return           EEPROM_OK on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
+ * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
 EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
@@ -178,7 +178,7 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t le
 
     /* Release the mutex after successful completion */
     xSemaphoreGive(eeprom_mutex);
-    return EEPROM_OK;
+    return EEPROM_SUCCESS;
 }
 
 /**
@@ -188,7 +188,7 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t le
  * @param pBuf       Pointer to data buffer to write
  * @param len        Number of bytes to write (must be <= page size)
  * @param timeoutMs  Timeout in milliseconds
- * @return           EEPROM_OK on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
+ * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
 EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
@@ -230,7 +230,7 @@ EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint1
     vTaskDelay(pdMS_TO_TICKS(5));
 
     xSemaphoreGive(eeprom_mutex);
-    return EEPROM_OK;
+    return EEPROM_SUCCESS;
 }
 
 /**
@@ -240,11 +240,11 @@ EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint1
  * @param pBuf       Pointer to data buffer to write
  * @param len        Number of bytes to write
  * @param timeoutMs  Timeout in milliseconds
- * @return           EEPROM_OK on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
+ * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
 EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
-    EEPROM_Status_t result = EEPROM_OK;
+    EEPROM_Status_t result = EEPROM_SUCCESS;
     uint16_t page_offset;
     uint16_t space_in_page;
     uint16_t to_write;
@@ -263,7 +263,7 @@ EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint
         if (remaining < space_in_page) to_write = remaining;
         else to_write = space_in_page;
 
-        if (EEPROM_WritePage(memAddress, pBuf, to_write, timeoutMs) != EEPROM_OK)
+        if (EEPROM_WritePage(memAddress, pBuf, to_write, timeoutMs) != EEPROM_SUCCESS)
         {
             result = EEPROM_FAIL;
             break;
@@ -281,7 +281,7 @@ EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint
 /**
  * @brief  Erase the entire EEPROM by writing 0xFF to all addresses.
  * @param  timeoutMs: Maximum time to wait for each write operation (in milliseconds)
- * @retval EEPROM_OK if the erase operation succeeds
+ * @retval EEPROM_SUCCESS if the erase operation succeeds
  *         EEPROM_FAIL if any write fails
  *
  * This function writes the default value 0xFF to the entire EEPROM in chunks.
@@ -297,7 +297,7 @@ EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
     uint16_t i;
     uint16_t len;
 
-    status = EEPROM_OK;
+    status = EEPROM_SUCCESS;
 
     /* Fill the buffer with default value 0xFF */
     for (i = 0; i < EEPROM_CHUNK_SIZE; i++)
@@ -320,7 +320,7 @@ EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
 
         /* Write a chunk of data */
         status = EEPROM_WritePage(addr, buffer, len, timeoutMs);
-        if (status != EEPROM_OK)
+        if (status != EEPROM_SUCCESS)
         {
             return EEPROM_FAIL; /* Return immediately on failure */
         }
@@ -329,7 +329,7 @@ EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
         addr += len;
     }
 
-    return EEPROM_OK;
+    return EEPROM_SUCCESS;
 }
 
 /* End of file */

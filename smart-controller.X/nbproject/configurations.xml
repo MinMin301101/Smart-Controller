@@ -36,12 +36,18 @@
         <logicalFolder name="f2" displayName="EEPROM" projectFiles="true">
           <itemPath>../Source/MiddleWare/EEPROM/eeprom.h</itemPath>
         </logicalFolder>
+        <logicalFolder name="f4" displayName="GPIO_Wrapper" projectFiles="true">
+          <itemPath>../Source/MiddleWare/GPIO_Wrapper/GPIO_Wrapper.h</itemPath>
+        </logicalFolder>
         <logicalFolder name="f1" displayName="Modbus RTU" projectFiles="true">
           <itemPath>../Source/MiddleWare/modbus_RTU/modbus_rtu.h</itemPath>
           <itemPath>../Source/MiddleWare/modbus_RTU/modbus_defs.h</itemPath>
         </logicalFolder>
         <logicalFolder name="f3" displayName="Segment Led" projectFiles="true">
           <itemPath>../Source/MiddleWare/Segment_Led/segment_led.h</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f5" displayName="WDT" projectFiles="true">
+          <itemPath>../Source/MiddleWare/WDT/wdt.h</itemPath>
         </logicalFolder>
       </logicalFolder>
     </logicalFolder>
@@ -88,11 +94,17 @@
         <logicalFolder name="f3" displayName="EEPROM" projectFiles="true">
           <itemPath>../Source/MiddleWare/EEPROM/eeprom.c</itemPath>
         </logicalFolder>
+        <logicalFolder name="f4" displayName="GPIO_Wrapper" projectFiles="true">
+          <itemPath>../Source/MiddleWare/GPIO_Wrapper/GPIO_Wrapper.c</itemPath>
+        </logicalFolder>
         <logicalFolder name="f2" displayName="Modbus RTU" projectFiles="true">
           <itemPath>../Source/MiddleWare/modbus_RTU/modbus_rtu.c</itemPath>
         </logicalFolder>
         <logicalFolder name="f1" displayName="Segment Led" projectFiles="true">
           <itemPath>../Source/MiddleWare/Segment_Led/segment_led.c</itemPath>
+        </logicalFolder>
+        <logicalFolder name="f5" displayName="WDT" projectFiles="true">
+          <itemPath>../Source/MiddleWare/WDT/wdt.c</itemPath>
         </logicalFolder>
       </logicalFolder>
       <itemPath>main.c</itemPath>
@@ -105,6 +117,8 @@
     <Elem>../Source/MiddleWare/modbus_RTU</Elem>
     <Elem>../Source/MiddleWare/Segment_Led</Elem>
     <Elem>../Source/DebugPrint</Elem>
+    <Elem>../Source/MiddleWare/GPIO_Wrapper</Elem>
+    <Elem>../Source/MiddleWare/WDT</Elem>
   </sourceRootList>
   <projectmakefile>Makefile</projectmakefile>
   <confs>
@@ -167,7 +181,7 @@
         <property key="enable-unroll-loops" value="false"/>
         <property key="expand-pragma-config" value="false"/>
         <property key="extra-include-directories"
-                  value=".;mcc_generated_files;..\Source;..\Source\FreeRTOS;..\Source\FreeRTOS\include;..\Source\FreeRTOS\portable\MemMang;..\Source\FreeRTOS\portable\MPLAB;..\Source\MiddleWare\EEPROM;..\Source\MiddleWare\modbus_RTU;..\Source\MiddleWare\Segment_Led;..\Source\DebugPrint"/>
+                  value=".;mcc_generated_files;..\Source;..\Source\FreeRTOS;..\Source\FreeRTOS\include;..\Source\FreeRTOS\portable\MemMang;..\Source\FreeRTOS\portable\MPLAB;..\Source\MiddleWare\EEPROM;..\Source\MiddleWare\modbus_RTU;..\Source\MiddleWare\Segment_Led;..\Source\DebugPrint;..\Source\MiddleWare\GPIO_Wrapper;..\Source\MiddleWare\WDT"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="false"/>
         <property key="oXC16gcc-align-arr" value="false"/>

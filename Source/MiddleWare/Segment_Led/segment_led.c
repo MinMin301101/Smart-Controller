@@ -7,8 +7,6 @@
 */
 
 /* Includes ----------------------------------------------------------- */
-#define FCY 40000000UL
-#include <libpic30.h>
 #include <string.h>
 #include "segment_led.h"
 /* Private defines ---------------------------------------------------- */
@@ -18,7 +16,6 @@
 /* Private function prototypes ---------------------------------------- */
 static void shiftOut16bit(uint16_t data);
 static void enable_column(uint8_t col);
-static void disable_column(uint8_t col);
 static void disable_All_LEDs(void);
 /* Public variables --------------------------------------------------- */
 /* Private function definitions --------------------------------------- */
