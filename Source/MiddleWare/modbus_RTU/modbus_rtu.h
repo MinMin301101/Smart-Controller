@@ -203,11 +203,11 @@ ModbusStatus_t Modbus_RTU_write_Multiple_Coils(uint8_t slaveID, uint16_t address
  * @param slaveID   Target slave device address.
  * @param address   Starting register address.
  * @param quantity  Number of registers to write.
- * @param pData     Pointer to buffer containing register values (16-bit).
+ * @param pData     Pointer to buffer containing register values (8-bit).
  *
  * @return Modbus status code.
  */
-ModbusStatus_t Modbus_RTU_write_Multiple_Holding_Registers(uint8_t slaveID, uint16_t address , uint16_t quantity, const uint16_t *pData);
+ModbusStatus_t Modbus_RTU_write_Multiple_Holding_Registers(uint8_t slaveID, uint16_t address , uint16_t quantity, const uint8_t *pData);
 
 #ifdef __cplusplus
 }

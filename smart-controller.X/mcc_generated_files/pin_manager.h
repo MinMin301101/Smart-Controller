@@ -2100,6 +2100,152 @@
 #define IN2_LOW_VOLT_SetDigitalOutput() (_TRISB6 = 0)
 /**
   @Summary
+    Sets the GPIO pin, RB7, high using LATB7.
+
+  @Description
+    Sets the GPIO pin, RB7, high using LATB7.
+
+  @Preconditions
+    The RB7 must be set to an output.
+
+  @Returns
+    None.
+
+  @Param
+    None.
+
+  @Example
+    <code>
+    // Set RB7 high (1)
+    ZERO_POINT_SetHigh();
+    </code>
+
+*/
+#define ZERO_POINT_SetHigh()          (_LATB7 = 1)
+/**
+  @Summary
+    Sets the GPIO pin, RB7, low using LATB7.
+
+  @Description
+    Sets the GPIO pin, RB7, low using LATB7.
+
+  @Preconditions
+    The RB7 must be set to an output.
+
+  @Returns
+    None.
+
+  @Param
+    None.
+
+  @Example
+    <code>
+    // Set RB7 low (0)
+    ZERO_POINT_SetLow();
+    </code>
+
+*/
+#define ZERO_POINT_SetLow()           (_LATB7 = 0)
+/**
+  @Summary
+    Toggles the GPIO pin, RB7, using LATB7.
+
+  @Description
+    Toggles the GPIO pin, RB7, using LATB7.
+
+  @Preconditions
+    The RB7 must be set to an output.
+
+  @Returns
+    None.
+
+  @Param
+    None.
+
+  @Example
+    <code>
+    // Toggle RB7
+    ZERO_POINT_Toggle();
+    </code>
+
+*/
+#define ZERO_POINT_Toggle()           (_LATB7 ^= 1)
+/**
+  @Summary
+    Reads the value of the GPIO pin, RB7.
+
+  @Description
+    Reads the value of the GPIO pin, RB7.
+
+  @Preconditions
+    None.
+
+  @Returns
+    None.
+
+  @Param
+    None.
+
+  @Example
+    <code>
+    uint16_t portValue;
+
+    // Read RB7
+    postValue = ZERO_POINT_GetValue();
+    </code>
+
+*/
+#define ZERO_POINT_GetValue()         _RB7
+/**
+  @Summary
+    Configures the GPIO pin, RB7, as an input.
+
+  @Description
+    Configures the GPIO pin, RB7, as an input.
+
+  @Preconditions
+    None.
+
+  @Returns
+    None.
+
+  @Param
+    None.
+
+  @Example
+    <code>
+    // Sets the RB7 as an input
+    ZERO_POINT_SetDigitalInput();
+    </code>
+
+*/
+#define ZERO_POINT_SetDigitalInput()  (_TRISB7 = 1)
+/**
+  @Summary
+    Configures the GPIO pin, RB7, as an output.
+
+  @Description
+    Configures the GPIO pin, RB7, as an output.
+
+  @Preconditions
+    None.
+
+  @Returns
+    None.
+
+  @Param
+    None.
+
+  @Example
+    <code>
+    // Sets the RB7 as an output
+    ZERO_POINT_SetDigitalOutput();
+    </code>
+
+*/
+#define ZERO_POINT_SetDigitalOutput() (_TRISB7 = 0)
+/**
+  @Summary
     Sets the GPIO pin, RB9, high using LATB9.
 
   @Description
@@ -3850,152 +3996,6 @@
 
 */
 #define OUT2_12V_SetDigitalOutput() (_TRISD6 = 0)
-/**
-  @Summary
-    Sets the GPIO pin, RD8, high using LATD8.
-
-  @Description
-    Sets the GPIO pin, RD8, high using LATD8.
-
-  @Preconditions
-    The RD8 must be set to an output.
-
-  @Returns
-    None.
-
-  @Param
-    None.
-
-  @Example
-    <code>
-    // Set RD8 high (1)
-    ZERO_POINT_SetHigh();
-    </code>
-
-*/
-#define ZERO_POINT_SetHigh()          (_LATD8 = 1)
-/**
-  @Summary
-    Sets the GPIO pin, RD8, low using LATD8.
-
-  @Description
-    Sets the GPIO pin, RD8, low using LATD8.
-
-  @Preconditions
-    The RD8 must be set to an output.
-
-  @Returns
-    None.
-
-  @Param
-    None.
-
-  @Example
-    <code>
-    // Set RD8 low (0)
-    ZERO_POINT_SetLow();
-    </code>
-
-*/
-#define ZERO_POINT_SetLow()           (_LATD8 = 0)
-/**
-  @Summary
-    Toggles the GPIO pin, RD8, using LATD8.
-
-  @Description
-    Toggles the GPIO pin, RD8, using LATD8.
-
-  @Preconditions
-    The RD8 must be set to an output.
-
-  @Returns
-    None.
-
-  @Param
-    None.
-
-  @Example
-    <code>
-    // Toggle RD8
-    ZERO_POINT_Toggle();
-    </code>
-
-*/
-#define ZERO_POINT_Toggle()           (_LATD8 ^= 1)
-/**
-  @Summary
-    Reads the value of the GPIO pin, RD8.
-
-  @Description
-    Reads the value of the GPIO pin, RD8.
-
-  @Preconditions
-    None.
-
-  @Returns
-    None.
-
-  @Param
-    None.
-
-  @Example
-    <code>
-    uint16_t portValue;
-
-    // Read RD8
-    postValue = ZERO_POINT_GetValue();
-    </code>
-
-*/
-#define ZERO_POINT_GetValue()         _RD8
-/**
-  @Summary
-    Configures the GPIO pin, RD8, as an input.
-
-  @Description
-    Configures the GPIO pin, RD8, as an input.
-
-  @Preconditions
-    None.
-
-  @Returns
-    None.
-
-  @Param
-    None.
-
-  @Example
-    <code>
-    // Sets the RD8 as an input
-    ZERO_POINT_SetDigitalInput();
-    </code>
-
-*/
-#define ZERO_POINT_SetDigitalInput()  (_TRISD8 = 1)
-/**
-  @Summary
-    Configures the GPIO pin, RD8, as an output.
-
-  @Description
-    Configures the GPIO pin, RD8, as an output.
-
-  @Preconditions
-    None.
-
-  @Returns
-    None.
-
-  @Param
-    None.
-
-  @Example
-    <code>
-    // Sets the RD8 as an output
-    ZERO_POINT_SetDigitalOutput();
-    </code>
-
-*/
-#define ZERO_POINT_SetDigitalOutput() (_TRISD8 = 0)
 /**
   @Summary
     Sets the GPIO pin, RE12, high using LATE12.

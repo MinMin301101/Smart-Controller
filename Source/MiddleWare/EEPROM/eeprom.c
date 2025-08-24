@@ -34,6 +34,8 @@ static SemaphoreHandle_t eeprom_done_sem = NULL;        /* Semaphore used to sig
 
 static volatile I2C1_MESSAGE_STATUS eeprom_last_status; /* Last status set by I2C ISR (volatile because updated in ISR) */
 
+static uint8_t buffer[EEPROM_CHUNK_SIZE];               /* One-page buffer used to erase eeprom */
+
 /* Private function prototypes ---------------------------------------- */
 
 static void i2c1_completion_notify_cb(I2C1_MESSAGE_STATUS status);
@@ -292,7 +294,6 @@ EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint
 EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
 {
     EEPROM_Status_t status;
-    uint8_t buffer[EEPROM_CHUNK_SIZE];
     uint32_t addr;
     uint16_t i;
     uint16_t len;
@@ -319,7 +320,7 @@ EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
         }
 
         /* Write a chunk of data */
-        status = EEPROM_WritePage(addr, buffer, len, timeoutMs);
+        status = EEPROM_WriteBytes(addr, buffer, len, timeoutMs);
         if (status != EEPROM_SUCCESS)
         {
             return EEPROM_FAIL; /* Return immediately on failure */
@@ -327,6 +328,182 @@ EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
 
         /* Move to the next chunk */
         addr += len;
+    }
+
+    return EEPROM_SUCCESS;
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------- High-level wrappers (byte/block APIs) --------------------- */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * @brief Read a single byte from EEPROM.
+ *
+ * This is a convenience wrapper of EEPROM_ReadBytes() for reading exactly one byte.
+ *
+ * @param address  EEPROM memory address
+ * @param data     Pointer to variable for storing the read byte
+ * @return         EEPROM_SUCCESS on success,
+ *                 EEPROM_FAIL if parameters are invalid,
+ *                 EEPROM_TIMEOUT if operation timed out
+ */
+EEPROM_Status_t EEPROM_byte_read(uint16_t address, uint8_t *data)
+{
+    if (data == NULL) return EEPROM_FAIL;
+    if (address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+
+    return EEPROM_ReadBytes(address, data, 1, 100);
+}
+
+/**
+ * @brief Write a single byte to EEPROM.
+ *
+ * This is a convenience wrapper of EEPROM_WriteBytes() for writing exactly one byte.
+ *
+ * @param address  EEPROM memory address
+ * @param data     Byte value to be written
+ * @return         EEPROM_SUCCESS on success,
+ *                 EEPROM_FAIL if parameters are invalid,
+ *                 EEPROM_TIMEOUT if operation timed out
+ */
+EEPROM_Status_t EEPROM_byte_write(uint16_t address, uint8_t data)
+{
+    if (address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+
+    return EEPROM_WriteBytes(address, &data, 1, 100);
+}
+
+/**
+ * @brief Erase a single byte in EEPROM.
+ *
+ * The erase is implemented by writing 0xFF to the specified address.
+ *
+ * @param address  EEPROM memory address
+ * @return         EEPROM_SUCCESS on success,
+ *                 EEPROM_FAIL if parameters are invalid,
+ *                 EEPROM_TIMEOUT if operation timed out
+ */
+EEPROM_Status_t EEPROM_byte_erase(uint16_t address)
+{
+    uint8_t value = 0xFF;
+
+    if (address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+
+    return EEPROM_WriteBytes(address, &value, 1, 100);
+}
+
+/**
+ * @brief Read a block of bytes from EEPROM.
+ *
+ * This is a wrapper of EEPROM_ReadBytes() that reads a continuous block of memory.
+ *
+ * @param start_address  Start address of EEPROM block
+ * @param end_address    End address of EEPROM block (inclusive)
+ * @param data           Pointer to buffer for storing the read data
+ * @return               EEPROM_SUCCESS on success,
+ *                       EEPROM_FAIL if parameters are invalid,
+ *                       EEPROM_TIMEOUT if operation timed out
+ */
+EEPROM_Status_t EEPROM_block_read(uint16_t start_address, uint16_t end_address, uint8_t *data)
+{
+    EEPROM_Status_t result;
+    uint16_t len;
+
+    if (data == NULL) return EEPROM_FAIL;
+    if (start_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+    if (end_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+    if (end_address < start_address) return EEPROM_FAIL;
+
+    len = end_address - start_address + 1;
+    result = EEPROM_ReadBytes(start_address, data, len, 500);
+
+    return result;
+}
+
+/**
+ * @brief Write a block of bytes to EEPROM.
+ *
+ * This is a wrapper of EEPROM_WriteBytes() that writes a continuous block of memory.
+ *
+ * @param start_address  Start address of EEPROM block
+ * @param end_address    End address of EEPROM block (inclusive)
+ * @param data           Pointer to buffer with data to write
+ * @return               EEPROM_SUCCESS on success,
+ *                       EEPROM_FAIL if parameters are invalid,
+ *                       EEPROM_TIMEOUT if operation timed out
+ */
+EEPROM_Status_t EEPROM_block_write(uint16_t start_address, uint16_t end_address, const uint8_t *data)
+{
+    EEPROM_Status_t result;
+    uint16_t len;
+
+    if (data == NULL) return EEPROM_FAIL;
+    if (start_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+    if (end_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+    if (end_address < start_address) return EEPROM_FAIL;
+
+    len = end_address - start_address + 1;
+    result = EEPROM_WriteBytes(start_address, data, len, 500);
+
+    return result;
+}
+
+/**
+ * @brief Erase a block of EEPROM memory by writing 0xFF.
+ *
+ * This function erases all bytes in the given address range by repeatedly
+ * writing a page-sized buffer filled with 0xFF. The function reuses a 
+ * fixed buffer (`EEPROM_PAGE_SIZE`), and writes in chunks if the block 
+ * length is larger than one page. This avoids having to allocate a large 
+ * temporary buffer equal to the erase size.
+ *
+ * @param[in] start_address  Starting EEPROM address (0 .. EEPROM_SIZE_BYTES-1).
+ * @param[in] end_address    Ending EEPROM address (must be >= start_address).
+ *
+ * @return
+ * - EEPROM_SUCCESS : Block erased successfully  
+ * - EEPROM_FAIL    : Invalid parameters or write operation failed  
+ *
+ * @note
+ * - The erase operation is implemented as "write 0xFF" to each byte.  
+ * - Internally, the function uses `EEPROM_WriteBytes()` which already handles 
+ *   page boundaries, so each chunk write is guaranteed to align correctly.
+ * - The function processes the erase request in multiple chunks of size 
+ *   `EEPROM_PAGE_SIZE` until the entire block is erased.
+ */
+EEPROM_Status_t EEPROM_block_erase(uint16_t start_address, uint16_t end_address)
+{
+    EEPROM_Status_t result;
+    uint16_t len;
+    uint16_t i;
+    uint16_t chunk;
+
+    if (start_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+    if (end_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+    if (end_address < start_address) return EEPROM_FAIL;
+
+    /* Fill buffer with 0xFF */
+    for (i = 0; i < EEPROM_PAGE_SIZE; i++)
+    {
+        buffer[i] = EEPROM_FILL_VALUE;
+    }
+
+    len = end_address - start_address + 1;
+
+    /* Erase in chunks (each <= EEPROM_PAGE_SIZE) */
+    while (len > 0)
+    {
+        chunk = (len > EEPROM_PAGE_SIZE) ? EEPROM_PAGE_SIZE : len;
+
+        result = EEPROM_WriteBytes(start_address, buffer, chunk, 500);
+        if (result != EEPROM_SUCCESS)
+        {
+            return result;
+        }
+
+        start_address += chunk;
+        len -= chunk;
     }
 
     return EEPROM_SUCCESS;

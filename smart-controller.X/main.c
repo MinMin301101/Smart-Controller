@@ -54,8 +54,6 @@
 #include "semphr.h"
 #include "modbus_rtu.h"
 #include "eeprom.h"
-#define FCY 40000000UL
-#include <libpic30.h>
 #include "GPIO_Wrapper.h"
 #include "wdt.h"
 
@@ -66,61 +64,20 @@ TaskHandle_t xHandleTaskModbus_06;
 TaskHandle_t xHandleTaskModbus_0x10;
 TaskHandle_t xHandleTaskEEPROM_TestTask;
 
-volatile uint8_t hours = 00, minutes = 0, seconds = 0, tick = 0;
-void vTaskClockDisplay(void *pvParameters) {
-    uint8_t row_1[4];
-    uint8_t row_2[4];
-    uint8_t col = 0;
-    static uint16_t ms_count = 0;
-    TickType_t lastWake = xTaskGetTickCount();
-
-    for (;;) {
-        row_1[0] = hours / 10;
-        row_1[1] = hours % 10;
-        row_1[2] = minutes / 10;
-        row_1[3] = minutes % 10;
-        row_2[0] = seconds / 10;
-        row_2[1] = seconds % 10;
-        row_2[2] = tick / 10;
-        row_2[3] = tick % 10;
-        segment_led_digit(row_1[col], row_2[col], col);
-        col = (col + 1) % 4;
-
-        ms_count += 1;
-        if (ms_count >= 10) {
-          ms_count = 0;
-          tick++;
-          if (tick >= 100) {
-              tick = 0;
-              seconds++;
-              if (seconds >= 60) { seconds = 0; minutes++; }
-              if (minutes >= 60) { minutes = 0; hours++; }
-              if (hours >= 24)   { hours = 0; }
-          }
-        }
-
-        vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(1));
-    }
-}
-
 volatile uint16_t temp = 0;
-void vTaskTempDisplay(void *pvParameters) {
-    uint8_t row_1[4] = {0};
-    uint8_t row_2[4] = {0};
-    uint8_t col = 0;
-    TickType_t lastWake = xTaskGetTickCount();
-
-    for (;;) {
-        row_2[0] = temp / 1000;
-        row_2[1] = (temp % 1000) / 100 ;
-        row_2[2] = (temp % 100) / 10;
-        row_2[3] = (temp % 100) % 10;
-        segment_led_digit(row_1[col], row_2[col], col);
-        col = (col + 1) % 4;
-        vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(1));
-    }
+void TMR5_CallBack(void)
+{
+    static uint8_t row_1[4] = {0};
+    static uint8_t row_2[4] = {0};
+    static uint8_t col = 0;
+    // Code chạy mỗi 1ms
+    row_2[0] = temp / 1000;
+    row_2[1] = (temp % 1000) / 100 ;
+    row_2[2] = (temp % 100) / 10;
+    row_2[3] = (temp % 100) % 10;
+    segment_led_digit(row_1[col], row_2[col], col);
+    col = (col + 1) % 4;
 }
-
 
 // =======================
 // Task: Modbus Master test function 03
@@ -133,6 +90,9 @@ void vTaskModbus_03_06(void *pvParameters)
     int val = 1000;
     uint16_t val_array[5] = { 0, 1, 2, 3, 4};
     uint8_t count = 0;
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(10);
+    xLastWakeTime = xTaskGetTickCount();
 
     for (;;) {
 
@@ -149,7 +109,7 @@ void vTaskModbus_03_06(void *pvParameters)
         result = Modbus_RTU_read_Holding_Registers(1, 0x0000, quantity, &data);
         temp = data;
         // printf("\r\nRead = %d\r\n", data);
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
     }
 }
 
@@ -183,7 +143,7 @@ void vTaskModbus_0x10(void *pvParameters)
 {
     ModbusStatus_t result;
     uint8_t quantity = 2;
-    uint16_t *val;
+    uint8_t *val;
     uint16_t val_array[5][5] = { {0 , 0}, {1 , 1}, {2 , 2}, {3 , 3}, {4, 4}};
     uint16_t data[2];
     uint8_t count = 0;
@@ -219,7 +179,9 @@ static void vEEPROM_TestTask(void *pvParameters)
     char read_buf[sizeof(test_str)];
     EEPROM_Status_t res;
     uint16_t len;
-    
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(10);
+    xLastWakeTime = xTaskGetTickCount();
     (void) pvParameters;
 
     for (;;)
@@ -250,30 +212,216 @@ static void vEEPROM_TestTask(void *pvParameters)
         {
             // printf("EEPROM read OK: %s\r\n", read_buf);
         }
-
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
     }
 }
 
 void vMonitorTask(void *pvParameters)
 {
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(10);
+    xLastWakeTime = xTaskGetTickCount();
+
     for(;;)
     {
+        
         UBaseType_t idleWatermark = uxTaskGetStackHighWaterMark(xTaskGetIdleTaskHandle());
-        // UBaseType_t taskClockDisplayWatermark = uxTaskGetStackHighWaterMark(xHandleTaskClockDisplay);
-        UBaseType_t taskTempDisplayWatermark = uxTaskGetStackHighWaterMark(xHandleTaskTempDisplay);
         UBaseType_t taskModbus_03_06Watermark = uxTaskGetStackHighWaterMark(xHandleTaskModbus_03_06);
         UBaseType_t taskEEPROM_TestTaskWatermark = uxTaskGetStackHighWaterMark(xHandleTaskEEPROM_TestTask);
 
-        printf("Idle stack left: %u words\r\n", idleWatermark);
-        // printf("taskClockDisplay stack left: %u words\r\n", taskClockDisplayWatermark);
-        printf("taskTempDisplay stack left: %u words\r\n", taskTempDisplayWatermark);
-        printf("taskModbus_03_06 stack left: %u words\r\n", taskModbus_03_06Watermark);
-        printf("taskEEPROM_TestTask stack left: %u words\r\n", taskEEPROM_TestTaskWatermark);
+        // printf("Idle stack left: %u words\r\n", idleWatermark);
+        // printf("taskModbus_03_06 stack left: %u words\r\n", taskModbus_03_06Watermark);
+        // printf("taskEEPROM_TestTask stack left: %u words\r\n", taskEEPROM_TestTaskWatermark);
 
-        vTaskDelay(pdMS_TO_TICKS(5000));
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
     }
 }
+
+typedef struct 
+{
+    uint16_t speed;
+    uint8_t  temperature;
+    uint8_t  light_status;
+} DisplayInformations_T;
+
+QueueHandle_t queue_handle_1;
+
+/*******************************************************************************************************************//**
+ * @brief   Sender Task – sends data to queue every 10 ms
+ **********************************************************************************************************************/
+void Sender_Task(void *pvParameters)
+{
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(10);
+    DisplayInformations_T txData = {0};
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    for(;;)
+    {
+        txData.speed++;
+        txData.temperature = (uint8_t)(txData.speed % 100);
+        txData.light_status = (txData.speed % 2);
+
+        xQueueSend(queue_handle_1, &txData, 0);
+
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/*******************************************************************************************************************//**
+ * @brief   Receiver Task – receives data from queue every 10 ms
+ **********************************************************************************************************************/
+void Receiver_Task(void *pvParameters)
+{
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(10);
+    DisplayInformations_T rxData;
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    for(;;)
+    {
+        if (xQueueReceive(queue_handle_1, &rxData, 0) == pdPASS)
+        {
+            // printf("Receiver: speed=%d, temp=%d, light=%d\n",
+            //        rxData.speed, rxData.temperature, rxData.light_status);
+        }
+
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+QueueHandle_t queue_handle_2;
+
+/*******************************************************************************************************************//**
+ * @brief   Sender Task – sends data to queue every 10 ms
+ **********************************************************************************************************************/
+void Sender_Task_2(void *pvParameters)
+{
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(10);
+    DisplayInformations_T txData = {0};
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    for(;;)
+    {
+        txData.speed++;
+        txData.temperature = (uint8_t)(txData.speed % 100);
+        txData.light_status = (txData.speed % 2);
+
+        xQueueSend(queue_handle_2, &txData, 0);
+
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/*******************************************************************************************************************//**
+ * @brief   Receiver Task – receives data from queue every 10 ms
+ **********************************************************************************************************************/
+void Receiver_Task_2(void *pvParameters)
+{
+    TickType_t xLastWakeTime;
+    const TickType_t xFrequency = pdMS_TO_TICKS(10);
+    DisplayInformations_T rxData;
+
+    xLastWakeTime = xTaskGetTickCount();
+
+    for(;;)
+    {
+        if (xQueueReceive(queue_handle_2, &rxData, 0) == pdPASS)
+        {
+            // printf("Receiver: speed=%d, temp=%d, light=%d\n",
+            //        rxData.speed, rxData.temperature, rxData.light_status);
+        }
+
+        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+    }
+}
+
+/*******************************************************************************************************************//**
+ * @brief   Kernel object initialization (tasks, queues, semaphores…)
+ * @param   None
+ * @retval  None
+ **********************************************************************************************************************/
+void Kernel_Object_init (void)
+{
+    BaseType_t ret;
+
+    /************** task creation ****************************/
+
+    ret = xTaskCreate(Sender_Task, "Sender_Task", 512, NULL, 1, NULL);
+    if (pdPASS != ret)
+    {
+        /* WAIT_LOOP */
+        while (1)
+        {
+            /* Failed! Task cannot be created. */
+        }
+    }
+
+    ret = xTaskCreate(Receiver_Task, "Receiver_Task", 512, NULL, 1, NULL);
+    if (pdPASS != ret)
+    {
+        /* WAIT_LOOP */
+        while (1)
+        {
+            /* Failed! Task cannot be created. */
+        }
+    }
+
+    ret = xTaskCreate(Sender_Task_2, "Sender_Task_2", 512, NULL, 1, NULL);
+    if (pdPASS != ret)
+    {
+        /* WAIT_LOOP */
+        while (1)
+        {
+            /* Failed! Task cannot be created. */
+        }
+    }
+
+    ret = xTaskCreate(Receiver_Task_2, "Receiver_Task_2", 512, NULL, 1, NULL);
+    if (pdPASS != ret)
+    {
+        /* WAIT_LOOP */
+        while (1)
+        {
+            /* Failed! Task cannot be created. */
+        }
+    }
+
+    /************** semaphore creation ***********************/
+    /* (Not used) */
+
+    /************** queue creation ***************************/
+    queue_handle_1 = xQueueCreate(5, sizeof(DisplayInformations_T));
+    if (queue_handle_1 == NULL)
+    {
+        /* Failed! Queue cannot be created. */
+        while (1);
+    }
+
+    queue_handle_2 = xQueueCreate(5, sizeof(DisplayInformations_T));
+    if (queue_handle_2 == NULL)
+    {
+        /* Failed! Queue cannot be created. */
+        while (1);
+    }
+
+    /************** software timer creation ******************/
+    /* (Not used) */
+
+    /************** event groups creation ********************/
+    /* (Not used) */
+
+    /************** stream buffer creation *******************/
+    /* (Not used) */
+
+    /************** message buffer creation ******************/
+    /* (Not used) */
+
+} /* End of function Kernel_Object_init() */
 
 /*
                          Main application
@@ -285,10 +433,9 @@ int main(void)
     WDT_Init(WDT_REFRESH_PERIOD_MS);
     Modbus_Init();
     EEPROM_Init();
+    Kernel_Object_init();
 
     // Create task
-    // xTaskCreate(vTaskClockDisplay, "Display", configMINIMAL_STACK_SIZE, NULL, 1, &xHandleTaskClockDisplay);
-    xTaskCreate(vTaskTempDisplay, "Display", configMINIMAL_STACK_SIZE, NULL, 1, &xHandleTaskTempDisplay);
     xTaskCreate(vTaskModbus_03_06, "Test_func_03_06", configMINIMAL_STACK_SIZE, NULL, 1, &xHandleTaskModbus_03_06);
     // xTaskCreate(vTaskModbus_06, "Test_func_06", 512, NULL, 1, &xHandleTaskModbus_06);
     // xTaskCreate(vTaskModbus_0x10, "Test_func_0x10", 512, NULL, 1, &xHandleTaskModbus_0x10);

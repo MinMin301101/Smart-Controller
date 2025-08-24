@@ -57,6 +57,7 @@
 #define configIDLE_SHOULD_YIELD				1
 #define configCOMMAND_INT_MAX_OUTPUT_SIZE 	16
 
+#define configSUPPORT_STATIC_ALLOCATION     1
 #define configUSE_MUTEXES                   1
 #define configUSE_TIMERS                    1
 
