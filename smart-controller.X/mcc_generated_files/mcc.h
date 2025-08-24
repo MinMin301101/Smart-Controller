@@ -53,13 +53,15 @@
 #include "system_types.h"
 #include "reset.h"
 
-#include "reset.h"
-#include "interrupt_manager.h"
-#include "traps.h"
+#include "ext_int.h"
+#include "i2c1.h"
 #include "watchdog.h"
+#include "tmr5.h"
 #include "uart2.h"
 #include "uart1.h"
-#include "i2c1.h"
+#include "interrupt_manager.h"
+#include "traps.h"
+#include "reset.h"
 
 #warning "This file will be removed in future MCC releases. Use system.h instead."
 

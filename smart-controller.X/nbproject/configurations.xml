@@ -31,6 +31,8 @@
         <itemPath>mcc_generated_files/uart2.h</itemPath>
         <itemPath>mcc_generated_files/uart1.h</itemPath>
         <itemPath>mcc_generated_files/i2c1.h</itemPath>
+        <itemPath>mcc_generated_files/tmr5.h</itemPath>
+        <itemPath>mcc_generated_files/ext_int.h</itemPath>
       </logicalFolder>
       <logicalFolder name="f1" displayName="Middleware" projectFiles="true">
         <logicalFolder name="f2" displayName="EEPROM" projectFiles="true">
@@ -89,6 +91,8 @@
         <itemPath>mcc_generated_files/uart2.c</itemPath>
         <itemPath>mcc_generated_files/uart1.c</itemPath>
         <itemPath>mcc_generated_files/i2c1.c</itemPath>
+        <itemPath>mcc_generated_files/tmr5.c</itemPath>
+        <itemPath>mcc_generated_files/ext_int.c</itemPath>
       </logicalFolder>
       <logicalFolder name="f1" displayName="Middleware" projectFiles="true">
         <logicalFolder name="f3" displayName="EEPROM" projectFiles="true">
