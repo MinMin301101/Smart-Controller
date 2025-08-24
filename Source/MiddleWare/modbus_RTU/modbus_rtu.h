@@ -22,7 +22,6 @@ extern "C" {
 #include "FreeRTOS.h"
 #include "semphr.h"
 #include "uart1.h"
-#include "uart2.h"
 #include "modbus_defs.h"
 
 /* Public defines ----------------------------------------------------- */

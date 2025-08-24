@@ -7,8 +7,6 @@
 */
 
 /* Includes ----------------------------------------------------------- */
-#define FCY 40000000UL
-#include <libpic30.h>
 #include <string.h>
 #include "segment_led.h"
 /* Private defines ---------------------------------------------------- */

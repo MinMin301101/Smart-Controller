@@ -53,12 +53,35 @@
 #pragma config ALTI2C2 = OFF    //Alternate I2C2 pins->I2C2 mapped to SDA2/SCL2 pins
 #pragma config WDTWIN = WIN25    //Watchdog Window Select bits->WDT Window is 25% of WDT period
 
+// =============================
+// WDT timeout (WDTPRE = 1:128)
+
+// Value       Timeout
+// PS1         3 ms
+// PS2         7 ms
+// PS4         15 ms
+// PS8         31 ms
+// PS16        62 ms
+// PS32        125 ms
+// PS64        250 ms
+// PS128       500 ms
+// PS256       1 s
+// PS512       2 s
+// PS1024      4 s
+// PS2048      8 s
+// PS4096      16 s
+// PS8192      32 s
+// PS16384     64 s
+// PS32768     128 s
+// Example: #pragma config WDTPOST = PS4  (Timeout to watchdog reset MCU = 15ms)
+// =============================
+
 // FWDT
-#pragma config WDTPOST = PS32768    //Watchdog Timer Postscaler bits->1:32768
+#pragma config WDTPOST = PS2048    //Watchdog Timer Postscaler bits->1:2048
 #pragma config WDTPRE = PR128    //Watchdog Timer Prescaler bit->1:128
 #pragma config PLLKEN = ON    //PLL Lock Enable bit->Clock switch to PLL source will wait until the PLL lock signal is valid.
 #pragma config WINDIS = OFF    //Watchdog Timer Window Enable bit->Watchdog Timer in Non-Window mode
-#pragma config FWDTEN = OFF    //Watchdog Timer Enable bit->Watchdog timer enabled/disabled by user software
+#pragma config FWDTEN = ON    //Watchdog Timer Enable bit->Watchdog timer always enabled
 
 // FOSC
 #pragma config POSCMD = XT    //Primary Oscillator Mode Select bits->XT Crystal Oscillator Mode
@@ -88,8 +111,8 @@
 void SYSTEM_Initialize(void)
 {
     PIN_MANAGER_Initialize();
-    CLOCK_Initialize();
     INTERRUPT_Initialize();
+    CLOCK_Initialize();
     UART2_Initialize();
     I2C1_Initialize();
     UART1_Initialize();
