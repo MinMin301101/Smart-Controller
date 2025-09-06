@@ -33,6 +33,7 @@
         <itemPath>mcc_generated_files/i2c1.h</itemPath>
         <itemPath>mcc_generated_files/tmr5.h</itemPath>
         <itemPath>mcc_generated_files/ext_int.h</itemPath>
+        <itemPath>mcc_generated_files/tmr2.h</itemPath>
       </logicalFolder>
       <logicalFolder name="f1" displayName="Middleware" projectFiles="true">
         <logicalFolder name="f2" displayName="EEPROM" projectFiles="true">
@@ -75,6 +76,7 @@
         <itemPath>../Source/FreeRTOS/timers.c</itemPath>
         <itemPath>../Source/FreeRTOS/portable/MPLAB/port.c</itemPath>
         <itemPath>../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S</itemPath>
+        <itemPath>../Source/FreeRTOS/portable/MemMang/heap_5.c</itemPath>
         <itemPath>../Source/FreeRTOS/portable/MemMang/heap_1.c</itemPath>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
@@ -93,6 +95,7 @@
         <itemPath>mcc_generated_files/i2c1.c</itemPath>
         <itemPath>mcc_generated_files/tmr5.c</itemPath>
         <itemPath>mcc_generated_files/ext_int.c</itemPath>
+        <itemPath>mcc_generated_files/tmr2.c</itemPath>
       </logicalFolder>
       <logicalFolder name="f1" displayName="Middleware" projectFiles="true">
         <logicalFolder name="f3" displayName="EEPROM" projectFiles="true">
@@ -167,6 +170,10 @@
         <makeCustomizationEnableLongLines>false</makeCustomizationEnableLongLines>
         <makeCustomizationNormalizeHexFile>false</makeCustomizationNormalizeHexFile>
       </makeCustomizationType>
+      <item path="../Source/FreeRTOS/portable/MemMang/heap_1.c"
+            ex="true"
+            overriding="false">
+      </item>
       <C30>
         <property key="cast-align" value="false"/>
         <property key="code-model" value="default"/>

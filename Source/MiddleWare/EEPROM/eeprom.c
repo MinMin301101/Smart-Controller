@@ -3,15 +3,12 @@
 * @version    1.0.0
 * @date       2025-08-11
 * @author     MinhLCN
-* @brief      EEPROM middleware (FreeRTOS-safe, I2C interrupt mode, ACK polling)
+* @brief      EEPROM middleware (I2C interrupt mode, ACK polling)
 */
 
 /* Includes ----------------------------------------------------------- */
 #include "eeprom.h"
-#include "FreeRTOS.h"
-#include "task.h"
-#include "timers.h"
-#include "semphr.h"
+#include "tmr2.h"
 #include <string.h>
 
 /* Private defines ---------------------------------------------------- */
@@ -23,14 +20,9 @@
 #define EEPROM_FILL_VALUE           0xFF
 #define EEPROM_CHUNK_SIZE           128     /* write size per chunk, must be <= page size */
 
-
 /* Private enumerate/structure ---------------------------------------- */
 /* Private variables -------------------------------------------------- */
 static uint8_t eeprom_txBuf[EEPROM_PAGE_SIZE + 2];      /* static TX buffer: [addr_hi][addr_lo][data...] */
-
-static SemaphoreHandle_t eeprom_mutex = NULL;           /* Mutex to protect the I2C EEPROM access */
-
-static SemaphoreHandle_t eeprom_done_sem = NULL;        /* Semaphore used to signal EEPROM operation completion */
 
 static volatile I2C1_MESSAGE_STATUS eeprom_last_status; /* Last status set by I2C ISR (volatile because updated in ISR) */
 
@@ -38,10 +30,7 @@ static uint8_t buffer[EEPROM_CHUNK_SIZE];               /* One-page buffer used 
 
 /* Private function prototypes ---------------------------------------- */
 
-static void i2c1_completion_notify_cb(I2C1_MESSAGE_STATUS status);
 static void build_memaddr(uint32_t memAddress, uint8_t *addrBuf);
-static I2C1_MESSAGE_STATUS eeprom_wait_for_completion(uint32_t timeoutMs);
-
 
 /* Public variables --------------------------------------------------- */
 /* Private function definitions --------------------------------------- */
@@ -59,45 +48,16 @@ static void build_memaddr(uint32_t memAddress, uint8_t *addrBuf)
 }
 
 /**
- * @brief Wait for I2C transaction completion using a semaphore.
- *
- * This function blocks until the transaction is complete or the timeout expires.
- *
- * @param timeoutMs   Timeout in milliseconds
- * @return            Transaction result status (success/fail/timeout)
- */
-static I2C1_MESSAGE_STATUS eeprom_wait_for_completion(uint32_t timeoutMs)
-{
-    if (xSemaphoreTake(eeprom_done_sem, pdMS_TO_TICKS(timeoutMs)) == pdTRUE) {
-        return eeprom_last_status; // updated by ISR
-    }
-    return I2C1_MESSAGE_FAIL; // timeout
-}
-
-/**
  * @brief ISR callback invoked when I2C1 transaction completes.
  *
  * This function is called from I2C driver ISR context and must be registered
- * via I2C1_SetCompletionCallback(). It updates the transaction status and
- * releases the semaphore to unblock the waiting task.
+ * via I2C1_SetCompletionCallback(). It updates the transaction status
  *
  * @param status  Transaction completion status provided by the I2C driver
  */
 static void i2c1_completion_notify_cb(I2C1_MESSAGE_STATUS status)
 {
-    BaseType_t xHigherPriorityTaskWoken;
-
-    xHigherPriorityTaskWoken = pdFALSE;
-
     eeprom_last_status = status;
-
-    // Give the semaphore to unblock the waiting task
-    // The semaphore will stay "available" until a task takes it
-    xSemaphoreGiveFromISR(eeprom_done_sem, &xHigherPriorityTaskWoken);
-
-    // If giving the semaphore caused a higher-priority task to unblock,
-    // request a context switch immediately after ISR
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
 
 /* Public functions --------------------------------------------------- */
@@ -116,20 +76,6 @@ void EEPROM_Init(void)
     /* Register completion callback (driver must support this function) */
     I2C1_SetCompletionCallback(i2c1_completion_notify_cb);
 
-    /* Create a binary semaphore for "transfer complete" signaling.
-       This is used for task <-> ISR synchronization.
-       Initial state: empty (0) => task must wait until ISR 'gives' it. */
-    eeprom_done_sem = xSemaphoreCreateBinary();
-    configASSERT(eeprom_done_sem != NULL);   // Ensure creation succeeded
-
-    /* Create a mutex for EEPROM access protection.
-       This ensures only one task can access the EEPROM at a time,
-       avoiding concurrent I2C transactions on the same bus. */
-    if (eeprom_mutex == NULL)
-    {
-        eeprom_mutex = xSemaphoreCreateMutex();
-        configASSERT(eeprom_mutex != NULL);  // Ensure creation succeeded
-    }
 }
 
 /**
@@ -145,21 +91,17 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t le
 {
     uint8_t addrBuf[2];                             /* Buffer for the 2-byte memory address */
     I2C1_TRANSACTION_REQUEST_BLOCK trb[2];          /* TRB array: [0] = Write addr, [1] = Read data */
-    I2C1_MESSAGE_STATUS wait_status;                /* Result of the transaction after waiting */
+    uint32_t startTime;
+    uint32_t elapsed;
 
     /* Parameter checks */
     if (pBuf == NULL) return EEPROM_FAIL;
     if (len == 0) return EEPROM_FAIL;
-    if (eeprom_mutex == NULL) return EEPROM_FAIL;
-
-    /* Take the mutex to protect I2C access */
-    if (xSemaphoreTake(eeprom_mutex, pdMS_TO_TICKS(timeoutMs)) != pdTRUE)
-    {
-        return EEPROM_FAIL;
-    }
 
     /* Build 2-byte memory address */
     build_memaddr(memAddress, addrBuf);
+
+    startTime = millis();
 
     /* Build TRB[0]: Write the memory address (no stop condition yet) */
     I2C1_MasterWriteTRBBuild(&trb[0], addrBuf, 2, EEPROM_I2C_ADDRESS_7BIT);
@@ -170,16 +112,21 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t le
     /* Queue both TRBs to perform a combined transaction (Repeated Start) */
     I2C1_MasterTRBInsert(2, trb, &eeprom_last_status);
 
-    /* Wait for transaction to complete (semaphore released in ISR callback) */
-    wait_status = eeprom_wait_for_completion(timeoutMs);
-    if (wait_status != I2C1_MESSAGE_COMPLETE)
+    /* Wait for transaction to complete */
+    while (eeprom_last_status == I2C1_MESSAGE_PENDING)
     {
-        xSemaphoreGive(eeprom_mutex); /* Release the mutex before returning */
+        elapsed = millis() - startTime;
+        if (elapsed >= timeoutMs)
+        {
+            return EEPROM_TIMEOUT;
+        }
+    }
+
+    if (eeprom_last_status != I2C1_MESSAGE_COMPLETE)
+    {
         return EEPROM_FAIL;
     }
 
-    /* Release the mutex after successful completion */
-    xSemaphoreGive(eeprom_mutex);
     return EEPROM_SUCCESS;
 }
 
@@ -195,43 +142,63 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t le
 EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
     I2C1_MESSAGE_STATUS status;
-    I2C1_MESSAGE_STATUS status_wait;
     uint16_t i;
+    uint32_t startTime;
+    uint32_t elapsed;
 
-    if (pBuf == NULL) return EEPROM_FAIL;
-    else if (len == 0) return EEPROM_FAIL;
-    else if (len > EEPROM_PAGE_SIZE) return EEPROM_FAIL;
-    else if (eeprom_mutex == NULL) return EEPROM_FAIL; /* not initialized */
+    if (pBuf == NULL)           return EEPROM_FAIL;
+    if (len == 0U)              return EEPROM_FAIL;
+    if (len > EEPROM_PAGE_SIZE) return EEPROM_FAIL;
 
-    /* take mutex */
-    if (xSemaphoreTake(eeprom_mutex, pdMS_TO_TICKS(timeoutMs)) != pdTRUE)
-    {
-        return EEPROM_FAIL;
-    }
-
-    /* prepare buffer: address + data */
+    /* Build buffer: [addrH][addrL][data...] */
     build_memaddr(memAddress, eeprom_txBuf);
     for (i = 0; i < len; ++i)
     {
         eeprom_txBuf[2 + i] = pBuf[i];
     }
 
-    /* start write (address + data) */
-    status = I2C1_MESSAGE_PENDING;
-    I2C1_MasterWrite(eeprom_txBuf, (uint8_t)(len + 2), EEPROM_I2C_ADDRESS_7BIT, &status);
+    /* Send Write command */
+    status    = I2C1_MESSAGE_PENDING;
+    startTime = millis();
+    I2C1_MasterWrite(eeprom_txBuf, (uint8_t)(len + 2U), EEPROM_I2C_ADDRESS_7BIT, &status);
 
-    /* wait for the write command to be transmitted */
-    status_wait = eeprom_wait_for_completion(timeoutMs);
-    if (status_wait != I2C1_MESSAGE_COMPLETE)
+    /* Wait for transaction to complete */
+    while (eeprom_last_status == I2C1_MESSAGE_PENDING)
     {
-        xSemaphoreGive(eeprom_mutex);
+        elapsed = millis() - startTime;
+        if (elapsed >= timeoutMs)
+        {
+            return EEPROM_TIMEOUT;
+        }
+    }
+
+    if (eeprom_last_status != I2C1_MESSAGE_COMPLETE)
+    {
         return EEPROM_FAIL;
     }
 
-    /* wait until device stops NAKing after internal write */
-    vTaskDelay(pdMS_TO_TICKS(5));
+    /* --- ACK Polling (wait for chip to finish writing) --- */
+    startTime = millis();
+    while (1)
+    {
+        status = I2C1_MESSAGE_PENDING;
 
-    xSemaphoreGive(eeprom_mutex);
+        /* Send control byte (Write) to check ACK */
+        I2C1_MasterWrite(NULL, 0U, EEPROM_I2C_ADDRESS_7BIT, &status);
+
+        /* If ACK is received → chip is ready */
+        if (status == I2C1_MESSAGE_COMPLETE)
+        {
+            break;
+        }
+
+        elapsed = millis() - startTime;
+        if (elapsed >= timeoutMs)
+        {
+            return EEPROM_TIMEOUT;
+        }
+    }
+
     return EEPROM_SUCCESS;
 }
 
@@ -246,38 +213,44 @@ EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint1
  */
 EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
 {
-    EEPROM_Status_t result = EEPROM_SUCCESS;
     uint16_t page_offset;
     uint16_t space_in_page;
     uint16_t to_write;
     uint16_t remaining;
+    uint32_t startTime;
+    uint32_t elapsed;
+    uint32_t timeLeft;
 
-    if (pBuf == NULL) return EEPROM_FAIL;
-    else if (len == 0U) return EEPROM_FAIL;
+    if (pBuf == NULL)  return EEPROM_FAIL;
+    if (len  == 0U)    return EEPROM_FAIL;
 
     remaining = len;
+    startTime = millis();
 
     while (remaining != 0U)
     {
-        page_offset = (uint16_t)(memAddress % EEPROM_PAGE_SIZE);
+        elapsed   = millis() - startTime;
+        if (elapsed >= timeoutMs) return EEPROM_TIMEOUT;
+        timeLeft  = timeoutMs - elapsed;
+
+        /* Page boundary split */
+        page_offset   = (uint16_t)(memAddress % EEPROM_PAGE_SIZE);
         space_in_page = (uint16_t)(EEPROM_PAGE_SIZE - page_offset);
+        to_write      = (remaining < space_in_page) ? remaining : space_in_page;
 
-        if (remaining < space_in_page) to_write = remaining;
-        else to_write = space_in_page;
-
-        if (EEPROM_WritePage(memAddress, pBuf, to_write, timeoutMs) != EEPROM_SUCCESS)
+        /* Write 1 page with remaining time */
+        if (EEPROM_WritePage(memAddress, pBuf, to_write, timeLeft) != EEPROM_SUCCESS)
         {
-            result = EEPROM_FAIL;
-            break;
+            return EEPROM_FAIL;
         }
 
-        /* next chunk */
-        memAddress += to_write;
-        pBuf += to_write;
-        remaining -= to_write;
+        /* Update pointers and addresses */
+        memAddress += (uint32_t)to_write;
+        pBuf       += (uint16_t)to_write;
+        remaining  -= to_write;
     }
 
-    return result;
+    return EEPROM_SUCCESS;
 }
 
 /**
@@ -440,11 +413,11 @@ EEPROM_Status_t EEPROM_block_write(uint16_t start_address, uint16_t end_address,
 
     if (data == NULL) return EEPROM_FAIL;
     if (start_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
-    if (end_address >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
-    if (end_address < start_address) return EEPROM_FAIL;
+    if (end_address   >= EEPROM_SIZE_BYTES) return EEPROM_FAIL;
+    if (end_address   <  start_address)     return EEPROM_FAIL;
 
-    len = end_address - start_address + 1;
-    result = EEPROM_WriteBytes(start_address, data, len, 500);
+    len = (uint16_t)(end_address - start_address + 1U);
+    result = EEPROM_WriteBytes((uint32_t)start_address, data, len, 500);
 
     return result;
 }
