@@ -122,10 +122,10 @@ void PIN_MANAGER_Initialize (void)
      ***************************************************************************/
     __builtin_write_OSCCONL(OSCCON & 0xbf); // unlock PPS
 
-    RPOR0bits.RP20R = 0x0001;    //RA4->UART1:U1TX
-    RPOR1bits.RP36R = 0x0003;    //RB4->UART2:U2TX
     RPINR19bits.U2RXR = 0x0018;    //RA8->UART2:U2RX
     RPINR18bits.U1RXR = 0x0019;    //RA9->UART1:U1RX
+    RPOR1bits.RP36R = 0x0003;    //RB4->UART2:U2TX
+    RPOR0bits.RP20R = 0x0001;    //RA4->UART1:U1TX
 
     __builtin_write_OSCCONL(OSCCON | 0x40); // lock PPS
 }

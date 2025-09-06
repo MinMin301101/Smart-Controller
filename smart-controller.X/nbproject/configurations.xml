@@ -7,14 +7,6 @@
       <logicalFolder name="f3" displayName="Debug Print" projectFiles="true">
         <itemPath>../Source/DebugPrint/debug_print.h</itemPath>
       </logicalFolder>
-      <logicalFolder name="f2" displayName="freeRTOS" projectFiles="true">
-        <itemPath>../Source/FreeRTOS/include/croutine.h</itemPath>
-        <itemPath>../Source/FreeRTOS/include/queue.h</itemPath>
-        <itemPath>../Source/FreeRTOS/include/semphr.h</itemPath>
-        <itemPath>../Source/FreeRTOS/include/task.h</itemPath>
-        <itemPath>../Source/FreeRTOS/include/timers.h</itemPath>
-        <itemPath>../Source/FreeRTOS/FreeRTOSConfig.h</itemPath>
-      </logicalFolder>
       <logicalFolder name="MCC Generated Files"
                      displayName="MCC Generated Files"
                      projectFiles="true">
@@ -67,18 +59,6 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <logicalFolder name="f2" displayName="freeRTOS" projectFiles="true">
-        <itemPath>../Source/FreeRTOS/croutine.c</itemPath>
-        <itemPath>../Source/FreeRTOS/freertos_hooks.c</itemPath>
-        <itemPath>../Source/FreeRTOS/list.c</itemPath>
-        <itemPath>../Source/FreeRTOS/queue.c</itemPath>
-        <itemPath>../Source/FreeRTOS/tasks.c</itemPath>
-        <itemPath>../Source/FreeRTOS/timers.c</itemPath>
-        <itemPath>../Source/FreeRTOS/portable/MPLAB/port.c</itemPath>
-        <itemPath>../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S</itemPath>
-        <itemPath>../Source/FreeRTOS/portable/MemMang/heap_5.c</itemPath>
-        <itemPath>../Source/FreeRTOS/portable/MemMang/heap_1.c</itemPath>
-      </logicalFolder>
       <logicalFolder name="MCC Generated Files"
                      displayName="MCC Generated Files"
                      projectFiles="true">
@@ -135,7 +115,7 @@
         <targetDevice>dsPIC33EP64MC506</targetDevice>
         <targetHeader></targetHeader>
         <targetPluginBoard></targetPluginBoard>
-        <platformTool>PK5Tool</platformTool>
+        <platformTool>noID</platformTool>
         <languageToolchain>XC16</languageToolchain>
         <languageToolchainVersion>2.10</languageToolchainVersion>
         <platform>3</platform>
@@ -170,10 +150,6 @@
         <makeCustomizationEnableLongLines>false</makeCustomizationEnableLongLines>
         <makeCustomizationNormalizeHexFile>false</makeCustomizationNormalizeHexFile>
       </makeCustomizationType>
-      <item path="../Source/FreeRTOS/portable/MemMang/heap_1.c"
-            ex="true"
-            overriding="false">
-      </item>
       <C30>
         <property key="cast-align" value="false"/>
         <property key="code-model" value="default"/>
@@ -192,7 +168,7 @@
         <property key="enable-unroll-loops" value="false"/>
         <property key="expand-pragma-config" value="false"/>
         <property key="extra-include-directories"
-                  value=".;mcc_generated_files;..\Source;..\Source\FreeRTOS;..\Source\FreeRTOS\include;..\Source\FreeRTOS\portable\MemMang;..\Source\FreeRTOS\portable\MPLAB;..\Source\MiddleWare\EEPROM;..\Source\MiddleWare\modbus_RTU;..\Source\MiddleWare\Segment_Led;..\Source\DebugPrint;..\Source\MiddleWare\GPIO_Wrapper;..\Source\MiddleWare\WDT"/>
+                  value=".;mcc_generated_files;..\Source;..\Source\DebugPrint;..\Source\MiddleWare\EEPROM;..\Source\MiddleWare\modbus_RTU;..\Source\MiddleWare\Segment_Led;..\Source\MiddleWare\GPIO_Wrapper;..\Source\MiddleWare\WDT"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="false"/>
         <property key="oXC16gcc-align-arr" value="false"/>

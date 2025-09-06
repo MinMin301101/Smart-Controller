@@ -52,7 +52,7 @@ void EEPROM_Init(void);
  * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
 EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf,
-                                 uint16_t len, uint32_t timeoutMs);
+                                 uint16_t len, uint16_t timeoutMs);
 
 /**
  * @brief Write bytes to EEPROM (blocking until completion).
@@ -64,7 +64,7 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf,
  * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
 EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf,
-                                  uint16_t len, uint32_t timeoutMs);
+                                  uint16_t len, uint16_t timeoutMs);
 
 /**
  * @brief Write a single EEPROM page (len <= page size).
@@ -76,7 +76,7 @@ EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf,
  * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
 EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf,
-                                 uint16_t len, uint32_t timeoutMs);
+                                 uint16_t len, uint16_t timeoutMs);
 
 /**
  * @brief  Erase the entire EEPROM by writing 0xFF to all addresses.
@@ -87,7 +87,7 @@ EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf,
  * This function writes the default value 0xFF to the entire EEPROM in chunks.
  * It uses EEPROM_WriteBytes(), which handles page boundaries automatically.
  */
-EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs);
+EEPROM_Status_t EEPROM_EraseAll(uint16_t timeoutMs);
 
 /* -------- High-level wrappers (byte/block APIs) --------------------- */
 

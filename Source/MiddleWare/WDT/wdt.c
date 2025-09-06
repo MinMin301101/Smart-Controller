@@ -3,88 +3,66 @@
 * @version    1.0.0
 * @date       2025-08-23
 * @author     MinhLCN
-* @brief      
+* @brief      Watchdog refresh using Timer2 ISR
 */
 
 /* Includes ----------------------------------------------------------- */
 #include "wdt.h"
-#include "FreeRTOS.h"
-#include "timers.h"
+#include "tmr2.h"
 #include "watchdog.h"
 
-/* Private defines ---------------------------------------------------- */
-/* Private macros ----------------------------------------------------- */
-/* Private enumerate/structure ---------------------------------------- */
 /* Private variables -------------------------------------------------- */
-
-static TimerHandle_t xWdtTimer = NULL;
+static uint16_t wdt_refresh_period_ms = 100;   // default refresh every 100ms
+static uint16_t wdt_counter = 0;
 
 /* Private function prototypes ---------------------------------------- */
-
-static void vWDT_TimerCallback(TimerHandle_t xTimer);
-
-/* Public variables --------------------------------------------------- */
-/* Private function definitions --------------------------------------- */
-
-static void vWDT_TimerCallback(TimerHandle_t xTimer)
-{
-    (void)xTimer;
-    WATCHDOG_TimerClear();   // Refresh hardware watchdog
-    // printf("WDT refreshed!\r\n");
-}
+static void WDT_Timer2Callback(void);
 
 /* Function definitions ----------------------------------------------- */
 
 /**
- * @brief Initialize and start the Watchdog refresh timer.
+ * @brief Initialize watchdog refresh using Timer2
  *
- * This function creates a FreeRTOS software timer that will
- * automatically refresh (clear) the hardware watchdog (WDT)
- * at the specified interval.
+ * Configure Timer2 to generate periodic interrupts.
+ * In each interrupt, the hardware watchdog (WDT) is cleared
+ * before the timeout expires.
  *
- * @param refresh_ms Refresh interval in milliseconds.
- *                   Must be less than the hardware WDT timeout.
+ * @param refresh_ms Refresh interval in milliseconds
+ *                   (must be < WDT timeout, e.g., < 8000 ms).
  */
-void WDT_Init(uint32_t refresh_ms)
+void WDT_Init(uint16_t refresh_ms)
 {
-    // Delete previous timer if it exists
-    if (xWdtTimer != NULL)
+    if (refresh_ms == 0 || refresh_ms >= 8000)
     {
-        xTimerStop(xWdtTimer, 0);
-        xTimerDelete(xWdtTimer, 0);
-        xWdtTimer = NULL;
+        refresh_ms = 100; // safe default
     }
 
-    // Create a new software timer
-    xWdtTimer = xTimerCreate(
-        "WDT_Timer",
-        pdMS_TO_TICKS(refresh_ms),
-        pdTRUE,       // Auto-reload
-        (void *)0,
-        vWDT_TimerCallback
-    );
+    wdt_refresh_period_ms = refresh_ms;
+    wdt_counter = 0;
 
-    // Start the timer if creation was successful
-    if (xWdtTimer != NULL)
-    {
-        xTimerStart(xWdtTimer, 0);
-    }
+    // Set Timer2 interrupt callback
+    TMR2_SetInterruptHandler(WDT_Timer2Callback);
+
+    // Start Timer2
+    TMR2_Start();
 }
 
 /**
- * @brief Change the watchdog refresh period at runtime.
+ * @brief Timer2 ISR callback for WDT refresh
  *
- * This function updates the FreeRTOS software timer period
- * without deleting and recreating the timer.
- *
- * @param refresh_ms New refresh interval in milliseconds.
- *                   Must be less than the hardware WDT timeout.
+ * This function is called every 1 ms (Timer2 period).
+ * It counts elapsed ms and refreshes watchdog when
+ * wdt_refresh_period_ms is reached.
  */
-void WDT_ChangePeriod(uint32_t refresh_ms)
+static void WDT_Timer2Callback(void)
 {
-    if (xWdtTimer != NULL)
+    wdt_counter++;
+
+    if (wdt_counter >= wdt_refresh_period_ms)
     {
-        xTimerChangePeriod(xWdtTimer, pdMS_TO_TICKS(refresh_ms), 0);
+        wdt_counter = 0;
+        WATCHDOG_TimerClear();   // Refresh hardware WDT
+        // printf("WDT refreshed!\r\n");
     }
 }
 

@@ -19,8 +19,8 @@ static void Modbus_TxISRWrapper_UART(void);
 static void Modbus_RxISRWrapper_UART(void);
 static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len);
 static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len);
-static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, uint32_t timeout);
-static ModbusStatus_t Wait_RX_Complete(ModbusRTU *ctx, uint32_t timeout);
+static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, uint16_t timeout);
+static ModbusStatus_t Wait_RX_Complete(ModbusRTU *ctx, uint16_t timeout);
 static ModbusStatus_t Modbus_ParseResponse(ModbusRTU *ctx, uint8_t *buffer, uint8_t len, void *out_data, uint16_t *quantity);
 static uint8_t Modbus_BuildRequest( uint8_t *frame, uint8_t slave_id, uint8_t function,
                                     uint16_t address, uint16_t quantity, const uint8_t *data);
@@ -141,7 +141,7 @@ static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len)
 static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len)
 {
     if (received_len < MODBUS_MINLEN_FUNC_CODE)
-        return 0U; // Not enough to read Function Code
+        return 0; // Not enough to read Function Code
 
     uint8_t function_code = buf[MODBUS_POS_FUNCTION_CODE];
 
@@ -155,7 +155,7 @@ static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len)
         case MODBUS_FC_READ_HOLDING_REGS:
         case MODBUS_FC_READ_INPUT_REGS:
             if (received_len < MODBUS_MINLEN_BYTE_COUNT)
-                return 0U;
+                return 0;
             return MODBUS_LEN_READ_REGS(buf[MODBUS_POS_BYTE_COUNT]);
 
         case MODBUS_FC_WRITE_SINGLE_COIL:       /* Unsupported */
@@ -173,8 +173,9 @@ static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len)
             return MODBUS_LEN_WRITE_MULTIPLE();
 
         default:
-            return 0U; // Unsupported
+            break; // Unsupported
     }
+    return 0;
 }
 
 /**
@@ -278,11 +279,11 @@ static uint8_t Modbus_BuildRequest(uint8_t *frame, uint8_t slave_id, uint8_t fun
  * @param timeout Maximum time to wait for TX completion
  * @return true on success, false on timeout or error
  */
-static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, uint32_t timeout)
+static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, uint16_t timeout)
 {
     ModbusStatus_t result = MODBUS_OK;
-    uint32_t startTime;
-    uint32_t elapsed;
+    uint16_t startTime;
+    uint16_t elapsed;
     uint8_t i;
 
     // Send each byte
@@ -323,11 +324,11 @@ static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t l
  *
  * @note This function uses a busy-wait loop with @ref millis().
  */
-static ModbusStatus_t Wait_RX_Complete(ModbusRTU *ctx, uint32_t timeout)
+static ModbusStatus_t Wait_RX_Complete(ModbusRTU *ctx, uint16_t timeout)
 {
     ModbusStatus_t result = MODBUS_OK;
-    uint32_t startTime;
-    uint32_t elapsed;
+    uint16_t startTime;
+    uint16_t elapsed;
 
     startTime = millis();
     // Wait until RX is complete
@@ -482,7 +483,6 @@ static ModbusStatus_t Modbus_ExchangeReadBits(  ModbusRTU *ctx, uint8_t slaveID,
 {
     ModbusStatus_t result;
     uint8_t  frame[MODBUS_MAX_FRAME];
-    uint8_t  byteCount;
     uint8_t  len;
 
     /* === Input validation === */
@@ -849,7 +849,7 @@ ModbusStatus_t Modbus_RTU_write_Single_Coil(uint8_t slaveID, uint16_t coilAddr, 
     uint16_t        quantityActual = 0U;
 
     return Modbus_ExchangeWrite(modbus_hw_cfg.ctx, slaveID, MODBUS_FC_WRITE_SINGLE_COIL,
-                                coilAddr, 0U, &val, &quantityActual, NULL);
+                                coilAddr, 0U, (const uint8_t*)&val, &quantityActual, NULL);
 }
 
 /**

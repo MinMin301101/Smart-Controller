@@ -104,6 +104,7 @@
 #include "system_types.h"
 #include "ext_int.h"
 #include "i2c1.h"
+#include "tmr2.h"
 #include "tmr5.h"
 #include "uart2.h"
 #include "uart1.h"
@@ -118,6 +119,7 @@ void SYSTEM_Initialize(void)
     UART2_Initialize();
     I2C1_Initialize();
     UART1_Initialize();
+    TMR2_Initialize();
     TMR5_Initialize();
     EXT_INT_Initialize();
     INTERRUPT_GlobalEnable();

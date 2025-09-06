@@ -53,6 +53,8 @@
 /**
  Section: File specific functions
 */
+void (*TMR2_InterruptHandler)(void) = NULL;
+void TMR2_CallBack(void);
 
 /**
   Section: Data Type Definitions
@@ -82,8 +84,8 @@ typedef struct _TMR_OBJ_STRUCT
 
 static TMR_OBJ tmr2_obj;
 
-/* Our independent 32-bit software counter for millis() */
-static volatile uint32_t millis_counter = 0;
+/* Our independent 16-bit software counter for millis() */
+static volatile uint16_t millis_counter = 0;
 
 /**
   Section: Driver Interface
@@ -91,86 +93,94 @@ static volatile uint32_t millis_counter = 0;
 
 void TMR2_Initialize (void)
 {
-    //TMR3 0; 
-    TMR3 = 0x00;
-    //PR3 0; 
-    PR3 = 0x00;
     //TMR2 0; 
     TMR2 = 0x00;
     //Period = 0.001 s; Frequency = 40000000 Hz; PR2 39999; 
     PR2 = 0x9C3F;
-    //TCKPS 1:1; T32 32 Bit; TON enabled; TSIDL disabled; TCS FOSC/2; TGATE disabled; 
-    T2CON = 0x8008;
+    //TCKPS 1:1; T32 16 Bit; TON enabled; TSIDL disabled; TCS FOSC/2; TGATE disabled; 
+    T2CON = 0x8000;
 
+    if(TMR2_InterruptHandler == NULL)
+    {
+        TMR2_SetInterruptHandler(&TMR2_CallBack);
+    }
 
+    IFS0bits.T2IF = false;
+    IEC0bits.T2IE = true;
+	
     tmr2_obj.timerElapsed = false;
 
 }
 
 
-void TMR2_Tasks_32BitOperation( void )
+void __attribute__ ( ( interrupt, no_auto_psv ) ) _T2Interrupt (  )
 {
     /* Check if the Timer Interrupt/Status is set */
-    if(IFS0bits.T3IF)
+
+    //***User Area Begin
+
+    // ticker function call;
+    // ticker is 1 -> Callback function gets called everytime this ISR executes
+    if(TMR2_InterruptHandler) 
     { 
-    /* Extend MCC's 8-bit counter with our 32-bit counter */
+        TMR2_InterruptHandler(); 
+    }
+
     millis_counter++;
+
+    //***User Area End
+
     tmr2_obj.count++;
     tmr2_obj.timerElapsed = true;
-    IFS0bits.T3IF = false;
-}
+    IFS0bits.T2IF = false;
 }
 
-void TMR2_Period32BitSet( uint32_t value )
+void TMR2_Period16BitSet( uint16_t value )
 {
     /* Update the counter values */
-    PR2 = (value & 0x0000FFFF);
-    PR3 = ((value & 0xFFFF0000)>>16);
+    PR2 = value;
+    /* Reset the status information */
+    tmr2_obj.timerElapsed = false;
 }
 
-uint32_t TMR2_Period32BitGet( void )
+uint16_t TMR2_Period16BitGet( void )
 {
-    uint32_t periodVal = 0xFFFFFFFF;
-
-    /* get the timer period value and return it */
-    periodVal = (((uint32_t)PR3 <<16) | PR2);
-
-    return( periodVal );
-
+    return( PR2 );
 }
 
-void TMR2_Counter32BitSet( uint32_t value )
+void TMR2_Counter16BitSet ( uint16_t value )
 {
     /* Update the counter values */
-   TMR3HLD = ((value & 0xFFFF0000)>>16);
-   TMR2 = (value & 0x0000FFFF);
-
+    TMR2 = value;
+    /* Reset the status information */
+    tmr2_obj.timerElapsed = false;
 }
 
-uint32_t TMR2_Counter32BitGet( void )
+uint16_t TMR2_Counter16BitGet( void )
 {
-    uint32_t countVal = 0xFFFFFFFF;
-    uint16_t countValUpper;
-    uint16_t countValLower;
-
-    countValLower = TMR2;
-    countValUpper = TMR3HLD;
-
-    /* get the current counter value and return it */
-    countVal = (((uint32_t)countValUpper<<16)| countValLower );
-
-    return( countVal );
-
+    return( TMR2 );
 }
 
 
+void __attribute__ ((weak)) TMR2_CallBack(void)
+{
+    // Add your custom callback code here
+}
 
+void  TMR2_SetInterruptHandler(void (* InterruptHandler)(void))
+{ 
+    IEC0bits.T2IE = false;
+    TMR2_InterruptHandler = InterruptHandler; 
+    IEC0bits.T2IE = true;
+}
 
 void TMR2_Start( void )
 {
     /* Reset the status information */
     tmr2_obj.timerElapsed = false;
 
+    /*Enable the interrupt*/
+    IEC0bits.T2IE = true;
 
     /* Start the Timer */
     T2CONbits.TON = 1;
@@ -181,6 +191,8 @@ void TMR2_Stop( void )
     /* Stop the Timer */
     T2CONbits.TON = false;
 
+    /*Disable the interrupt*/
+    IEC0bits.T2IE = false;
 }
 
 bool TMR2_GetElapsedThenClear(void)
@@ -207,7 +219,7 @@ void TMR2_SoftwareCounterClear(void)
 }
 
 /* millis() function (returns elapsed ms) */
-uint32_t millis(void)
+uint16_t millis(void)
 {
     return millis_counter;
 }

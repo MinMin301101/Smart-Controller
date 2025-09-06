@@ -87,12 +87,12 @@ void EEPROM_Init(void)
  * @param timeoutMs  Timeout in milliseconds
  * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
-EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
+EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t len, uint16_t timeoutMs)
 {
     uint8_t addrBuf[2];                             /* Buffer for the 2-byte memory address */
     I2C1_TRANSACTION_REQUEST_BLOCK trb[2];          /* TRB array: [0] = Write addr, [1] = Read data */
-    uint32_t startTime;
-    uint32_t elapsed;
+    uint16_t startTime;
+    uint16_t elapsed;
 
     /* Parameter checks */
     if (pBuf == NULL) return EEPROM_FAIL;
@@ -139,12 +139,12 @@ EEPROM_Status_t EEPROM_ReadBytes(uint32_t memAddress, uint8_t *pBuf, uint16_t le
  * @param timeoutMs  Timeout in milliseconds
  * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
-EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
+EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint16_t timeoutMs)
 {
     I2C1_MESSAGE_STATUS status;
     uint16_t i;
-    uint32_t startTime;
-    uint32_t elapsed;
+    uint16_t startTime;
+    uint16_t elapsed;
 
     if (pBuf == NULL)           return EEPROM_FAIL;
     if (len == 0U)              return EEPROM_FAIL;
@@ -211,15 +211,15 @@ EEPROM_Status_t EEPROM_WritePage(uint32_t memAddress, const uint8_t *pBuf, uint1
  * @param timeoutMs  Timeout in milliseconds
  * @return           EEPROM_SUCCESS on success, EEPROM_FAIL or EEPROM_TIMEOUT otherwise
  */
-EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint32_t timeoutMs)
+EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint16_t len, uint16_t timeoutMs)
 {
     uint16_t page_offset;
     uint16_t space_in_page;
     uint16_t to_write;
     uint16_t remaining;
-    uint32_t startTime;
-    uint32_t elapsed;
-    uint32_t timeLeft;
+    uint16_t startTime;
+    uint16_t elapsed;
+    uint16_t timeLeft;
 
     if (pBuf == NULL)  return EEPROM_FAIL;
     if (len  == 0U)    return EEPROM_FAIL;
@@ -264,7 +264,7 @@ EEPROM_Status_t EEPROM_WriteBytes(uint32_t memAddress, const uint8_t *pBuf, uint
  * @note  When using EEPROM_EraseAll in a freeRTOS task,
  * you should set the priority of the task containing EEPROM_EraseAll lower than other tasks such as mobus,...
  */
-EEPROM_Status_t EEPROM_EraseAll(uint32_t timeoutMs)
+EEPROM_Status_t EEPROM_EraseAll(uint16_t timeoutMs)
 {
     EEPROM_Status_t status;
     uint32_t addr;
