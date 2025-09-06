@@ -9,6 +9,7 @@
 /* Includes ----------------------------------------------------------- */
 #include "modbus_rtu.h"
 #include "modbus_defs.h"
+#include "tmr2.h"
 
 /* Private defines ---------------------------------------------------- */
 /* Private macros ----------------------------------------------------- */
@@ -18,10 +19,13 @@ static void Modbus_TxISRWrapper_UART(void);
 static void Modbus_RxISRWrapper_UART(void);
 static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len);
 static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len);
-static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, TickType_t timeout);
-static uint8_t Modbus_BuildRequest(uint8_t *frame, uint8_t slave_id, uint8_t function, uint16_t address, uint16_t quantity, const uint8_t *data);
+static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, uint32_t timeout);
+static ModbusStatus_t Wait_RX_Complete(ModbusRTU *ctx, uint32_t timeout);
+static ModbusStatus_t Modbus_ParseResponse(ModbusRTU *ctx, uint8_t *buffer, uint8_t len, void *out_data, uint16_t *quantity);
+static uint8_t Modbus_BuildRequest( uint8_t *frame, uint8_t slave_id, uint8_t function,
+                                    uint16_t address, uint16_t quantity, const uint8_t *data);
 static ModbusStatus_t Modbus_ExchangeReadBits(  ModbusRTU *ctx, uint8_t slaveID, uint8_t function,
-                                                uint16_t addr, uint16_t quantity, uint8_t *pData);
+                                                uint16_t addr, uint16_t quantity, uint8_t *pData, uint16_t *quantityActual);
 static ModbusStatus_t Modbus_ExchangeReadWords( ModbusRTU *ctx, uint8_t slaveID, uint8_t function,
                                                 uint16_t addr, uint16_t quantity, uint16_t *pData, uint16_t *quantityActual);
 static ModbusStatus_t Modbus_ExchangeWrite( ModbusRTU *ctx, uint8_t slaveID, uint8_t function, uint16_t addr,
@@ -32,13 +36,10 @@ static ModbusStatus_t Modbus_ExchangeWrite( ModbusRTU *ctx, uint8_t slaveID, uin
 // =======================
 // Modbus context & buffers
 // =======================
-// TX/RX buffers and semaphores for Modbus channel 1
+// TX/RX buffers for Modbus channel 1
 static ModbusRTU modbus_ctx;                ///< Modbus context storage
 static uint8_t modbus_tx_buf[64];           ///< TX buffer
 static uint8_t modbus_rx_buf[64];           ///< RX buffer
-static StaticSemaphore_t modbus_tx_sem;     ///< TX semaphore buffer
-static StaticSemaphore_t modbus_rx_sem;     ///< RX semaphore buffer
-static StaticSemaphore_t modbus_mutex_sem;  ///< Mutex semaphore buffer
 
 // =======================
 // UART interface for Modbus
@@ -61,9 +62,6 @@ static const ModbusHwConfig modbus_hw_cfg = {
         &uart1_if,                  ///< UART1 interface
         modbus_tx_buf,              ///< TX buffer
         modbus_rx_buf,              ///< RX buffer
-        &modbus_tx_sem,             ///< TX semaphore
-        &modbus_rx_sem,             ///< RX semaphore
-        &modbus_mutex_sem,          ///< Mutex semaphore
         Modbus_RxISRWrapper_UART,   ///< RX ISR wrapper
         Modbus_TxISRWrapper_UART    ///< TX ISR wrapper
 };
@@ -143,26 +141,39 @@ static uint16_t Modbus_CRC16(uint8_t *buf, uint8_t len)
 static uint16_t Modbus_GetFrameLength(uint8_t *buf, uint16_t received_len)
 {
     if (received_len < MODBUS_MINLEN_FUNC_CODE)
-        return 0; // Not enough to read Function Code
+        return 0U; // Not enough to read Function Code
 
     uint8_t function_code = buf[MODBUS_POS_FUNCTION_CODE];
 
     switch (function_code)
     {
+        case MODBUS_FC_READ_COILS:              /* Unsupported */
+        case MODBUS_FC_READ_DISCRETE_INPUTS:    /* Unsupported */
+            /* TBD */
+            break;
+
         case MODBUS_FC_READ_HOLDING_REGS:
         case MODBUS_FC_READ_INPUT_REGS:
             if (received_len < MODBUS_MINLEN_BYTE_COUNT)
-                return 0;
+                return 0U;
             return MODBUS_LEN_READ_REGS(buf[MODBUS_POS_BYTE_COUNT]);
+
+        case MODBUS_FC_WRITE_SINGLE_COIL:       /* Unsupported */
+            /* TBD */
+            break;
 
         case MODBUS_FC_WRITE_SINGLE_REG:
             return MODBUS_LEN_WRITE_SINGLE();
+
+        case MODBUS_FC_WRITE_MULTIPLE_COILS:    /* Unsupported */
+            /* TBD */
+            break;
 
         case MODBUS_FC_WRITE_MULTIPLE_REGS:
             return MODBUS_LEN_WRITE_MULTIPLE();
 
         default:
-            return 0; // Unsupported
+            return 0U; // Unsupported
     }
 }
 
@@ -195,7 +206,7 @@ static uint8_t Modbus_BuildRequest(uint8_t *frame, uint8_t slave_id, uint8_t fun
 
     frame[MODBUS_REQ_SLAVE_ID] = slave_id;
     frame[MODBUS_REQ_FUNCTION] = function;
-    frame[MODBUS_REQ_ADDR_HI]  = (uint8_t)(address >> 8);
+    frame[MODBUS_REQ_ADDR_HI]  = (uint8_t)(address >> 8U);
     frame[MODBUS_REQ_ADDR_LO]  = (uint8_t)(address & 0xFF);
 
     switch (function)
@@ -205,52 +216,56 @@ static uint8_t Modbus_BuildRequest(uint8_t *frame, uint8_t slave_id, uint8_t fun
     case MODBUS_FC_READ_DISCRETE_INPUTS:
     case MODBUS_FC_READ_HOLDING_REGS:
     case MODBUS_FC_READ_INPUT_REGS:
-        frame[MODBUS_REQ_COUNT_HI]  = (uint8_t)(quantity >> 8);
+        frame[MODBUS_REQ_COUNT_HI]  = (uint8_t)(quantity >> 8U);
         frame[MODBUS_REQ_COUNT_LO]  = (uint8_t)(quantity & 0xFF);
         crc = Modbus_CRC16(frame, MODBUS_REQ_CRC_LO);
         frame[MODBUS_REQ_CRC_LO]    = (uint8_t)(crc & 0xFF);
-        frame[MODBUS_REQ_CRC_HI]    = (uint8_t)(crc >> 8);;
+        frame[MODBUS_REQ_CRC_HI]    = (uint8_t)(crc >> 8U);;
         return MODBUS_REQ_FRAME_LEN;
-    
+
     /* ==== Write Single Coil (0x05) ==== */
     case MODBUS_FC_WRITE_SINGLE_COIL:
-        frame[MODBUS_REQ_COUNT_HI]  = *(data + 1);
+        frame[MODBUS_REQ_COUNT_HI]  = *(data + 1U);
         frame[MODBUS_REQ_COUNT_LO]  = *data;
         crc = Modbus_CRC16(frame, MODBUS_REQ_CRC_LO);
         frame[MODBUS_REQ_CRC_LO]    = (uint8_t)(crc & 0xFF);
-        frame[MODBUS_REQ_CRC_HI]    = (uint8_t)(crc >> 8);
+        frame[MODBUS_REQ_CRC_HI]    = (uint8_t)(crc >> 8U);
         return MODBUS_REQ_FRAME_LEN;
 
+    /* ==== Write Single Register (0x06) ==== */
     case MODBUS_FC_WRITE_SINGLE_REG:
-        frame[MODBUS_REQ_VALUE_HI]  = *(data + 1);
+        frame[MODBUS_REQ_VALUE_HI]  = *(data + 1U);
         frame[MODBUS_REQ_VALUE_LO]  = *data;
         crc = Modbus_CRC16(frame, MODBUS_REQ_CRC_LO);
         frame[MODBUS_REQ_CRC_LO]    = (uint8_t)(crc & 0xFF);
-        frame[MODBUS_REQ_CRC_HI]    = (uint8_t)(crc >> 8);
+        frame[MODBUS_REQ_CRC_HI]    = (uint8_t)(crc >> 8U);
         return MODBUS_REQ_FRAME_LEN;
     
     /* ==== Write Multiple Coils / Registers (0x0F, 0x10) ==== */
     case MODBUS_FC_WRITE_MULTIPLE_COILS:
     case MODBUS_FC_WRITE_MULTIPLE_REGS:
-        frame[MODBUS_REQ_COUNT_HI] = (uint8_t)(quantity >> 8);
+        frame[MODBUS_REQ_COUNT_HI] = (uint8_t)(quantity >> 8U);
         frame[MODBUS_REQ_COUNT_LO] = (uint8_t)(quantity & 0xFF);
+
         /* Calculate ByteCount */
         if (function == MODBUS_FC_WRITE_MULTIPLE_COILS) {
-            byteCount = (uint8_t)((quantity + 7) / 8);
+            byteCount = (uint8_t)((quantity + 7U) / 8U);
         } else {
-            byteCount = (uint8_t)(quantity * 2);
+            byteCount = (uint8_t)(quantity * 2U);
         }
+
         frame[MODBUS_REQ_BYTECOUNT] = byteCount;
         for (i = 0; i < byteCount; i++) {
             frame[MODBUS_REQ_WRITE_MULTIPLE_VALUE_HI + i] = *(data + i);
         }
+
         crc = Modbus_CRC16(frame, MODBUS_REQ_WRITE_MULTIPLE_VALUE_HI + byteCount);
         frame[MODBUS_REQ_WRITE_MULTIPLE_VALUE_HI + byteCount] = (uint8_t)(crc & 0xFF);
-        frame[MODBUS_REQ_WRITE_MULTIPLE_VALUE_LO + byteCount] = (uint8_t)(crc >> 8);
+        frame[MODBUS_REQ_WRITE_MULTIPLE_VALUE_LO + byteCount] = (uint8_t)(crc >> 8U);
         return MODBUS_REQ_WRITE_MULTIPLE_FRAME_LEN(byteCount);
 
     default:
-        return 0; /* Unsupported */
+        return 0U; /* Unsupported */
     }
 }
 
@@ -263,20 +278,72 @@ static uint8_t Modbus_BuildRequest(uint8_t *frame, uint8_t slave_id, uint8_t fun
  * @param timeout Maximum time to wait for TX completion
  * @return true on success, false on timeout or error
  */
-static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, TickType_t timeout)
+static ModbusStatus_t Modbus_SendFrame(ModbusRTU *ctx, uint8_t *frame, uint8_t length, uint32_t timeout)
 {
+    ModbusStatus_t result = MODBUS_OK;
+    uint32_t startTime;
+    uint32_t elapsed;
+    uint8_t i;
+
     // Send each byte
-    for (uint8_t i = 0; i < length; i++) {
+    for (i = 0; i < length; i++) {
         while (!ctx->iface.IsTxReady());
         ctx->iface.WriteByte(frame[i]);
     }
 
+    startTime = millis();
     // Wait until TX is complete
-    if (xSemaphoreTake(ctx->tx_semaphore, timeout) == pdTRUE) {
-        return MODBUS_OK;
+    while (ctx->tx_flag != TRUE)
+    {
+        elapsed = millis() - startTime;
+        if (elapsed >= timeout)
+        {
+            result = MODBUS_ERR_BUSY;
+            break;
+        }
     }
 
-    return MODBUS_ERR_BUSY;
+    ctx->tx_flag = FALSE;
+
+    return result;
+}
+
+/**
+ * @brief Wait for Modbus RTU receive (RX) completion with timeout.
+ *
+ * This function continuously checks the Modbus RTU context flag @ref ModbusRTU::rx_flag
+ * until it is set to TRUE (indicating that a frame reception is complete) or the specified 
+ * timeout period has elapsed.
+ *
+ * @param[in]  ctx      Pointer to Modbus RTU context structure.
+ * @param[in]  timeout  Timeout in milliseconds to wait for RX completion.
+ *
+ * @return MODBUS_OK if RX completed successfully before timeout,
+ *         MODBUS_ERR_TIMEOUT if waiting exceeded the specified timeout.
+ *
+ * @note This function uses a busy-wait loop with @ref millis().
+ */
+static ModbusStatus_t Wait_RX_Complete(ModbusRTU *ctx, uint32_t timeout)
+{
+    ModbusStatus_t result = MODBUS_OK;
+    uint32_t startTime;
+    uint32_t elapsed;
+
+    startTime = millis();
+    // Wait until RX is complete
+    while (ctx->rx_flag != TRUE)
+    {
+        elapsed = millis() - startTime;
+        if (elapsed >= timeout)
+        {
+            result = MODBUS_ERR_TIMEOUT;
+            break;
+        }
+    }
+
+    ctx->rx_flag = FALSE;
+
+    return result;
 }
 
 /**
@@ -300,14 +367,14 @@ static ModbusStatus_t Modbus_ParseResponse(ModbusRTU *ctx, uint8_t *buffer, uint
     uint16_t words;
     uint8_t i;
 
-    /* Frame too short to be valid → return immediately (no mutex yet) */
+    /* Frame too short to be valid → return immediately */
     if (len < (MODBUS_MIN_FRAME_LEN - MODBUS_CRC_LEN)) {
         return MODBUS_ERR_INVALID;
     }
 
     /* ==== 1. CRC check ==== */
     crc_calc = Modbus_CRC16(buffer, len - MODBUS_CRC_LEN);
-    crc_recv = buffer[len - MODBUS_CRC_LEN] | (buffer[len - 1] << 8);
+    crc_recv = buffer[len - MODBUS_CRC_LEN] | (buffer[len - 1U] << 8U);
     if (crc_calc != crc_recv) {
         return MODBUS_ERR_CRC;
     }
@@ -316,8 +383,8 @@ static ModbusStatus_t Modbus_ParseResponse(ModbusRTU *ctx, uint8_t *buffer, uint
     function_code = buffer[MODBUS_POS_FUNCTION_CODE];
 
     switch (function_code) {
-        case MODBUS_FC_READ_COILS:
-        case MODBUS_FC_READ_DISCRETE_INPUTS:
+        case MODBUS_FC_READ_COILS:              /* Unsupported */
+        case MODBUS_FC_READ_DISCRETE_INPUTS:    /* Unsupported */
             /* Response format: [Slave ID][Func][ByteCount][Data...][CRC] */
             byte_count = buffer[MODBUS_POS_BYTE_COUNT];
             if (len == MODBUS_LEN_READ_BITS(byte_count)) {
@@ -332,12 +399,12 @@ static ModbusStatus_t Modbus_ParseResponse(ModbusRTU *ctx, uint8_t *buffer, uint
         case MODBUS_FC_READ_INPUT_REGS:
             /* Response format: [Slave ID][Func][ByteCount][Data...][CRC] */
             byte_count = buffer[MODBUS_POS_BYTE_COUNT];
-            words = byte_count / 2;
+            words = byte_count / 2U;
 
             if (len == MODBUS_LEN_READ_REGS(byte_count)) {
-                for (i = 0; i < words; i++) {
+                for (i = 0U; i < words; i++) {
                     ((uint16_t*)out_data)[i] =
-                        ((uint16_t)buffer[MODBUS_POS_BYTE_HI + MODBUS_EACH_DATA_LEN*i] << 8) |
+                        ((uint16_t)buffer[MODBUS_POS_BYTE_HI + MODBUS_EACH_DATA_LEN*i] << 8U) |
                                    buffer[MODBUS_POS_BYTE_LO + MODBUS_EACH_DATA_LEN*i];
                 }
                 *quantity = words;
@@ -346,21 +413,29 @@ static ModbusStatus_t Modbus_ParseResponse(ModbusRTU *ctx, uint8_t *buffer, uint
             }
             break;
 
+        case MODBUS_FC_WRITE_SINGLE_COIL: /* Unsupported */
+            /* TBD */
+            break;
+
         case MODBUS_FC_WRITE_SINGLE_REG:
             /* Response format: [Slave ID][Func][AddrHi][AddrLo][ValueHi][ValueLo][CRC] */
             if (len == MODBUS_LEN_WRITE_SINGLE()) {
-                ((uint16_t*)out_data)[0] = (buffer[MODBUS_BYTE_VALUE_HI] << 8) |
+                ((uint16_t*)out_data)[0] = (buffer[MODBUS_BYTE_VALUE_HI] << 8U) |
                                             buffer[MODBUS_BYTE_VALUE_LO];
-                *quantity = 1;
+                *quantity = 1U;
             } else {
                 return MODBUS_ERR_INVALID;
             }
             break;
 
+        case MODBUS_FC_WRITE_MULTIPLE_COILS: /* Unsupported */
+            /* TBD */
+            break;
+
         case MODBUS_FC_WRITE_MULTIPLE_REGS:
             /* Response format: [Slave ID][Func][AddrHi][AddrLo][QtyHi][QtyLo][CRC] */
             if (len == MODBUS_LEN_WRITE_MULTIPLE()) {
-                *quantity = (buffer[MODBUS_BYTE_QTY_HI] << 8) |
+                *quantity = (buffer[MODBUS_BYTE_QTY_HI] << 8U) |
                              buffer[MODBUS_BYTE_QTY_LO];
             } else {
                 return MODBUS_ERR_INVALID;
@@ -403,64 +478,53 @@ static ModbusStatus_t Modbus_ParseResponse(ModbusRTU *ctx, uint8_t *buffer, uint
  * @note    This function is static and intended for internal use only.
  */
 static ModbusStatus_t Modbus_ExchangeReadBits(  ModbusRTU *ctx, uint8_t slaveID, uint8_t function,
-                                                uint16_t addr, uint16_t quantity, uint8_t *pData)
+                                                uint16_t addr, uint16_t quantity, uint8_t *pData, uint16_t *quantityActual)
 {
+    ModbusStatus_t result;
     uint8_t  frame[MODBUS_MAX_FRAME];
-    uint8_t  len;
-    int      send_result;
-    int      parse_result;
-    ModbusStatus_t status;
     uint8_t  byteCount;
+    uint8_t  len;
 
     /* === Input validation === */
     if ((ctx == NULL) || (pData == NULL)) {
         return MODBUS_ERR_INVALID;
     }
-    if ((slaveID < 1) || (slaveID > 247)) {
+    if ((slaveID < 1U) || (slaveID > 247U)) {
         return MODBUS_ERR_INVALID;
     }
-    if (!((function == 0x01) || (function == 0x02))) {
+    if (!((function == MODBUS_FC_READ_COILS) || (function == MODBUS_FC_READ_DISCRETE_INPUTS))) {
         return MODBUS_ERR_ILLEGAL_FUN;
     }
-    if ((quantity < 1) || (quantity > 2000)) {
+    if ((quantity < 1U) || (quantity > 2000U)) {
         return MODBUS_ERR_INVALID;
-    }
-
-    /* === Take mutex === */
-    if (xSemaphoreTake(ctx->mutex, pdMS_TO_TICKS(TIME_OUT_MUTEX)) != pdTRUE) {
-        return MODBUS_ERR_BUSY;
     }
 
     /* === Build request === */
     len = Modbus_BuildRequest(frame, slaveID, function, addr, quantity, NULL);
+    if (len == 0U)
+    {
+        return MODBUS_ERR_ILLEGAL_FUN;
+    }
 
     /* === Send frame === */
-    send_result = Modbus_SendFrame(ctx, frame, len, pdMS_TO_TICKS(TIME_OUT));
-    if (send_result == 0) {
-        xSemaphoreGive(ctx->mutex);
-        return MODBUS_ERR_TIMEOUT;
+    result = Modbus_SendFrame(ctx, frame, len, TIME_OUT);
+    if (result != MODBUS_OK) {
+        return result;
     }
 
     /* === Wait for response === */
-    if (xSemaphoreTake(ctx->rx_semaphore, pdMS_TO_TICKS(TIME_OUT)) != pdTRUE) {
-        xSemaphoreGive(ctx->mutex);
-        return MODBUS_ERR_TIMEOUT;
+    result = Wait_RX_Complete(ctx, TIME_OUT);
+    if (result != MODBUS_OK) {
+        return result;
     }
 
     /* === Parse response === */
-    // parse_result = Modbus_ParseResponse(ctx, ctx->rx_buffer, ctx->rx_index, NULL);
-    if (parse_result == 0) {
-        xSemaphoreGive(ctx->mutex);
-        return MODBUS_ERR_CRC;
+    result = Modbus_ParseResponse(ctx, ctx->rx_buffer, ctx->rx_index, pData, quantityActual);
+    if (result != MODBUS_OK) {
+        return result;
     }
 
-    /* === Copy coil/input data === */
-    byteCount = ctx->rx_buffer[2];
-    memcpy(pData, ctx->rx_buffer + 3, byteCount);
-
-    status = MODBUS_OK;
-    xSemaphoreGive(ctx->mutex);
-    return status;
+    return result;
 }
 
 /**
@@ -500,52 +564,41 @@ static ModbusStatus_t Modbus_ExchangeReadWords( ModbusRTU *ctx, uint8_t slaveID,
     if ((ctx == NULL) || (pData == NULL) || (quantityActual == NULL)) {
         return MODBUS_ERR_INVALID;
     }
-    if ((slaveID < 1) || (slaveID > 247)) {
+    if ((slaveID < 1U) || (slaveID > 247U)) {
         return MODBUS_ERR_INVALID;
     }
     if (!((function == MODBUS_FC_READ_HOLDING_REGS) || (function == MODBUS_FC_READ_INPUT_REGS))) {
         return MODBUS_ERR_ILLEGAL_FUN;
     }
-    if ((quantity < 1) || (quantity > 125)) {
+    if ((quantity < 1U) || (quantity > 125U)) {
         return MODBUS_ERR_INVALID;
-    }
-
-    /* === Take mutex === */
-    if (xSemaphoreTake(ctx->mutex, pdMS_TO_TICKS(TIME_OUT_MUTEX)) != pdTRUE) {
-        return MODBUS_ERR_BUSY;
     }
 
     /* === Build request === */
     len = Modbus_BuildRequest(frame, slaveID, function, addr, quantity, NULL);
-    if (len == 0)
+    if (len == 0U)
     {
-        xSemaphoreGive(ctx->mutex);
         return MODBUS_ERR_ILLEGAL_FUN;
     }
 
     /* === Send frame === */
-    result = Modbus_SendFrame(ctx, frame, len, pdMS_TO_TICKS(TIME_OUT));
+    result = Modbus_SendFrame(ctx, frame, len, TIME_OUT);
     if (result != MODBUS_OK) {
-        xSemaphoreGive(ctx->mutex);
         return result;
     }
 
     /* === Wait for response === */
-    if (xSemaphoreTake(ctx->rx_semaphore, pdMS_TO_TICKS(TIME_OUT)) != pdTRUE) {
-        xSemaphoreGive(ctx->mutex);
-        return MODBUS_ERR_TIMEOUT;
+    result = Wait_RX_Complete(ctx, TIME_OUT);
+    if (result != MODBUS_OK) {
+        return result;
     }
-
     /* === Parse response === */
     result = Modbus_ParseResponse(ctx, ctx->rx_buffer, ctx->rx_index, pData, quantityActual);
     if (result != MODBUS_OK) {
-        xSemaphoreGive(ctx->mutex);
         return result;
     }
 
-    xSemaphoreGive(ctx->mutex);
-
-    return MODBUS_OK;
+    return result;
 }
 
 /**
@@ -578,50 +631,49 @@ static ModbusStatus_t Modbus_ExchangeWrite( ModbusRTU *ctx, uint8_t slaveID, uin
 {
     ModbusStatus_t result;
     uint8_t  frame[MODBUS_MAX_FRAME];
-    uint8_t  len = 0;
+    uint8_t  len;
 
     /* === Input validation === */
     if ((ctx == NULL) || (pWriteData == NULL)) {
         return MODBUS_ERR_INVALID;
     }
-
-    /* === Take mutex for exclusive access === */
-    if (xSemaphoreTake(ctx->mutex, pdMS_TO_TICKS(TIME_OUT_MUTEX)) != pdTRUE) {
-        return MODBUS_ERR_BUSY;
+    if ((slaveID < 1U) || (slaveID > 247U)) {
+        return MODBUS_ERR_INVALID;
+    }
+    if (!(   (function == MODBUS_FC_WRITE_SINGLE_COIL)    || (function == MODBUS_FC_WRITE_SINGLE_REG)
+          || (function == MODBUS_FC_WRITE_MULTIPLE_COILS) || (function == MODBUS_FC_WRITE_MULTIPLE_REGS))) {
+        return MODBUS_ERR_ILLEGAL_FUN;
+    }
+    if ((quantity < 1U) || (quantity > 125U)) {
+        return MODBUS_ERR_INVALID;
     }
 
     /* === Build request frame === */
     len = Modbus_BuildRequest(frame, slaveID, function, addr, quantity, pWriteData);
-    if (len == 0)
+    if (len == 0U)
     {
-        xSemaphoreGive(ctx->mutex);
         return MODBUS_ERR_ILLEGAL_FUN;
     }
 
     /* === Send frame === */
-    result = Modbus_SendFrame(ctx, frame, len, pdMS_TO_TICKS(TIME_OUT));
+    result = Modbus_SendFrame(ctx, frame, len, TIME_OUT);
     if (result != MODBUS_OK) {
-        xSemaphoreGive(ctx->mutex);
         return result;
     }
 
     /* === Wait for response === */
-    if (xSemaphoreTake(ctx->rx_semaphore, pdMS_TO_TICKS(TIME_OUT)) != pdTRUE) {
-        xSemaphoreGive(ctx->mutex);
-        return MODBUS_ERR_TIMEOUT;
+    result = Wait_RX_Complete(ctx, TIME_OUT);
+    if (result != MODBUS_OK) {
+        return result;
     }
 
     /* === Parse response === */
     result = Modbus_ParseResponse(ctx, ctx->rx_buffer, ctx->rx_index, outData, quantityActual);
     if (result != MODBUS_OK) {
-        xSemaphoreGive(ctx->mutex);
         return result;
     }
 
-    /* === Release mutex === */
-    xSemaphoreGive(ctx->mutex);
-
-    return MODBUS_OK;
+    return result;
 }
 
 /* Function definitions ----------------------------------------------- */
@@ -633,9 +685,8 @@ static ModbusStatus_t Modbus_ExchangeWrite( ModbusRTU *ctx, uint8_t slaveID, uin
  */
 void Modbus_TxHandler(ModbusRTU *ctx)
 {
-    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    xSemaphoreGiveFromISR(ctx->tx_semaphore, &xHigherPriorityTaskWoken);
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    /* Flag is set to true when TX completes */
+    ctx->tx_flag = TRUE;
 }
 
 /**
@@ -645,8 +696,7 @@ void Modbus_TxHandler(ModbusRTU *ctx)
  */
 void Modbus_RxHandler(ModbusRTU *ctx)
 {
-    BaseType_t xHigherPriorityTaskWoken;
-    uint8_t frame_length = 0;
+    uint8_t frame_length = 0U;
 
     if (ctx->iface.IsRxReady()) {
         ctx->rx_buffer[ctx->rx_index++] = ctx->iface.ReadByte();
@@ -654,11 +704,10 @@ void Modbus_RxHandler(ModbusRTU *ctx)
 
     frame_length = Modbus_GetFrameLength(ctx->rx_buffer, ctx->rx_index);
 
-    if ((ctx->rx_index >= frame_length) && (frame_length != 0)) { 
-        xHigherPriorityTaskWoken = pdFALSE;
-        xSemaphoreGiveFromISR(ctx->rx_semaphore, &xHigherPriorityTaskWoken);
-        portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
-        ctx->rx_index = 0;
+    if ((ctx->rx_index >= frame_length) && (frame_length != 0U)) { 
+        /* Flag is set to true when RX completes */
+        ctx->rx_flag = TRUE;
+        ctx->rx_index = 0U;
     }
 }
 
@@ -676,12 +725,9 @@ void Modbus_Init(void)
     cfg->ctx->iface        = *(cfg->uart_if);
     cfg->ctx->tx_buffer    = cfg->tx_buf;
     cfg->ctx->rx_buffer    = cfg->rx_buf;
-    cfg->ctx->rx_index     = 0;
-
-    // ==== Create RTOS synchronization objects ====
-    cfg->ctx->rx_semaphore = xSemaphoreCreateBinaryStatic(cfg->rx_sem);
-    cfg->ctx->tx_semaphore = xSemaphoreCreateBinaryStatic(cfg->tx_sem);
-    cfg->ctx->mutex        = xSemaphoreCreateMutexStatic(cfg->mutex_sem);
+    cfg->ctx->rx_index     = 0U;
+    cfg->ctx->rx_flag      = FALSE;
+    cfg->ctx->tx_flag      = FALSE;
 
     // ==== Register interrupt handlers ====
     cfg->uart_if->SetRxInterruptHandler(cfg->RxISRWrapper);
@@ -700,7 +746,17 @@ void Modbus_Init(void)
  */
 ModbusStatus_t Modbus_RTU_read_Coils(uint8_t slaveID, uint16_t address, uint16_t quantity, uint8_t *pData)
 {
-    return Modbus_ExchangeReadBits(modbus_hw_cfg.ctx, slaveID, 0x01, address, quantity, pData);
+    ModbusStatus_t  status;
+    uint16_t        quantityActual;
+
+    status = Modbus_ExchangeReadBits(   modbus_hw_cfg.ctx, slaveID, MODBUS_FC_READ_COILS,
+                                        address, quantity, pData, &quantityActual);
+
+    if ((status == MODBUS_OK) && (quantityActual != quantity)) {
+        return MODBUS_ERR_RESPONSE;
+    }
+
+    return status;
 }
 
 /**
@@ -715,7 +771,17 @@ ModbusStatus_t Modbus_RTU_read_Coils(uint8_t slaveID, uint16_t address, uint16_t
  */
 ModbusStatus_t Modbus_RTU_read_Discrete_Input(uint8_t slaveID, uint16_t address, uint16_t quantity, uint8_t *pData)
 {
-    return Modbus_ExchangeReadBits(modbus_hw_cfg.ctx, slaveID, 0x02, address, quantity, pData);
+    ModbusStatus_t  status;
+    uint16_t        quantityActual;
+
+    status = Modbus_ExchangeReadBits(   modbus_hw_cfg.ctx, slaveID, MODBUS_FC_READ_DISCRETE_INPUTS,
+                                        address, quantity, pData, &quantityActual);
+
+    if ((status == MODBUS_OK) && (quantityActual != quantity)) {
+        return MODBUS_ERR_RESPONSE;
+    }
+
+    return status;
 }
 
 /**
@@ -780,9 +846,10 @@ ModbusStatus_t Modbus_RTU_read_Input_Registers(uint8_t slaveID, uint16_t address
 ModbusStatus_t Modbus_RTU_write_Single_Coil(uint8_t slaveID, uint16_t coilAddr, uint8_t *pData)
 {
     uint16_t val = (*pData != 0U) ? 0xFF00U : 0x0000U;
-    uint16_t        quantityActual = 0;
+    uint16_t        quantityActual = 0U;
 
-    return Modbus_ExchangeWrite(modbus_hw_cfg.ctx, slaveID, 0x05, coilAddr, 0, &val, &quantityActual, NULL);
+    return Modbus_ExchangeWrite(modbus_hw_cfg.ctx, slaveID, MODBUS_FC_WRITE_SINGLE_COIL,
+                                coilAddr, 0U, &val, &quantityActual, NULL);
 }
 
 /**
@@ -798,11 +865,12 @@ ModbusStatus_t Modbus_RTU_write_Single_Holding_Register(uint8_t slaveID, uint16_
 {
     ModbusStatus_t  status;
     uint16_t        data;
-    uint16_t        quantityActual = 0;
+    uint16_t        quantityActual = 0U;
 
-    status = Modbus_ExchangeWrite(modbus_hw_cfg.ctx, slaveID, MODBUS_FC_WRITE_SINGLE_REG, regAddr, 1U, pData, &quantityActual, (void*)&data);
+    status = Modbus_ExchangeWrite(  modbus_hw_cfg.ctx, slaveID, MODBUS_FC_WRITE_SINGLE_REG,
+                                    regAddr, 1U, pData, &quantityActual, (void*)&data);
 
-    if ((status == MODBUS_OK) && (data != *pData) && (quantityActual != 1)) {
+    if ((status == MODBUS_OK) && (data != *pData) && (quantityActual != 1U)) {
         return MODBUS_ERR_RESPONSE;
     }
 
@@ -822,7 +890,7 @@ ModbusStatus_t Modbus_RTU_write_Single_Holding_Register(uint8_t slaveID, uint16_
 ModbusStatus_t Modbus_RTU_write_Multiple_Coils(uint8_t slaveID, uint16_t address, uint16_t quantity, const uint8_t *pData)
 {
     ModbusStatus_t  status;
-    uint16_t        quantityActual = 0;
+    uint16_t        quantityActual = 0U;
 
     status = Modbus_ExchangeWrite(  modbus_hw_cfg.ctx, slaveID, MODBUS_FC_WRITE_MULTIPLE_COILS,
                                     address, quantity, pData, &quantityActual, NULL);
@@ -847,7 +915,7 @@ ModbusStatus_t Modbus_RTU_write_Multiple_Coils(uint8_t slaveID, uint16_t address
 ModbusStatus_t Modbus_RTU_write_Multiple_Holding_Registers(uint8_t slaveID, uint16_t address, uint16_t quantity, const uint8_t *pData)
 {
     ModbusStatus_t  status;
-    uint16_t        quantityActual = 0;
+    uint16_t        quantityActual = 0U;
 
     status = Modbus_ExchangeWrite(  modbus_hw_cfg.ctx, slaveID, MODBUS_FC_WRITE_MULTIPLE_REGS,
                                     address, quantity, pData, &quantityActual, NULL);

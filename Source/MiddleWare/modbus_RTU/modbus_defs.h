@@ -19,9 +19,9 @@ extern "C" {
 /* Public defines ----------------------------------------------------- */
 /* Public macros ------------------------------------------------------ */
 #define MODBUS_MAX_FRAME    64
-#define TIME_OUT            100
-#define TIME_OUT_MUTEX      200
-
+#define TIME_OUT            10
+#define TRUE                1
+#define FALSE               0
 // =======================
 // Modbus Function Codes
 // =======================

@@ -19,8 +19,6 @@ extern "C" {
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
-#include "FreeRTOS.h"
-#include "semphr.h"
 #include "uart1.h"
 #include "modbus_defs.h"
 
@@ -59,16 +57,15 @@ typedef struct {
 } ModbusUartInterface;
 
 /**
- * @brief Modbus RTU runtime context storing buffers, semaphores, and UART interface.
+ * @brief Modbus RTU runtime context storing buffers and UART interface.
  */
 typedef struct {
     ModbusUartInterface iface;      ///< UART interface binding
     uint8_t *tx_buffer;             ///< TX data buffer
     uint8_t *rx_buffer;             ///< RX data buffer
     volatile uint8_t rx_index;      ///< Current index in RX buffer
-    SemaphoreHandle_t rx_semaphore; ///< Semaphore released when RX is complete
-    SemaphoreHandle_t tx_semaphore; ///< Semaphore released when TX is complete
-    SemaphoreHandle_t mutex;        ///< Mutex for exclusive access
+    volatile uint8_t rx_flag;       ///< Flag is set to true when RX completes
+    volatile uint8_t tx_flag;       ///< Flag is set to true when TX completes
 } ModbusRTU;
 
 /**
@@ -82,9 +79,6 @@ typedef struct {
     const ModbusUartInterface *uart_if;     ///< Pointer to UART interface functions
     uint8_t *tx_buf;                        ///< Pointer to TX buffer
     uint8_t *rx_buf;                        ///< Pointer to RX buffer
-    StaticSemaphore_t *tx_sem;              ///< Pointer to TX semaphore buffer
-    StaticSemaphore_t *rx_sem;              ///< Pointer to RX semaphore buffer
-    StaticSemaphore_t *mutex_sem;           ///< Pointer to Mutex semaphore buffer
     void (*RxISRWrapper)(void);             ///< RX interrupt handler wrapper
     void (*TxISRWrapper)(void);             ///< TX interrupt handler wrapper
 } ModbusHwConfig;
