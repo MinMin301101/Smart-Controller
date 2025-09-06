@@ -75,6 +75,7 @@
         <itemPath>../Source/FreeRTOS/timers.c</itemPath>
         <itemPath>../Source/FreeRTOS/portable/MPLAB/port.c</itemPath>
         <itemPath>../Source/FreeRTOS/portable/MPLAB/portasm_dsPIC.S</itemPath>
+        <itemPath>../Source/FreeRTOS/portable/MemMang/heap_5.c</itemPath>
         <itemPath>../Source/FreeRTOS/portable/MemMang/heap_1.c</itemPath>
       </logicalFolder>
       <logicalFolder name="MCC Generated Files"
@@ -167,6 +168,10 @@
         <makeCustomizationEnableLongLines>false</makeCustomizationEnableLongLines>
         <makeCustomizationNormalizeHexFile>false</makeCustomizationNormalizeHexFile>
       </makeCustomizationType>
+      <item path="../Source/FreeRTOS/portable/MemMang/heap_1.c"
+            ex="true"
+            overriding="false">
+      </item>
       <C30>
         <property key="cast-align" value="false"/>
         <property key="code-model" value="default"/>
